@@ -1,5 +1,7 @@
 #include <symengine/refine.h>
 #include <symengine/number.h>
+#include <symengine/mul.h>
+#include <symengine/add.h>
 
 namespace SymEngine
 {
@@ -262,6 +264,46 @@ void RefineVisitor::bvisit(const Interval &x)
         return;
     }
     result_ = x.rcp_from_this();
+}
+
+void RefineVisitor::bvisit(const Mul &x)
+{
+    // Apply to children first
+    vec_basic newargs;
+    for (const auto &a : x.get_args()) {
+        newargs.push_back(apply(a));
+    }
+    RCP<const Basic> expr = mul(newargs);
+
+    // Normalize sign: if Mul has coef=-1 and an Add factor with odd integer
+    // exponent, absorb -1 into that Add (negating it).  This allows
+    // recognizing e.g. -x/(1-(y-z)) == x/((y-z)-1).
+    if (is_a<Mul>(*expr)) {
+        const Mul &m = down_cast<const Mul &>(*expr);
+        if (m.get_coef()->is_minus_one()) {
+            const auto &d = m.get_dict();
+            for (auto it = d.begin(); it != d.end(); ++it) {
+                if (is_a<Integer>(*(it->second))
+                    && is_true(is_odd(*(it->second)))
+                    && is_a<Add>(*(it->first))) {
+                    RCP<const Basic> exp = it->second;
+                    const Add &a = down_cast<const Add &>(*(it->first));
+                    umap_basic_num neg_dict;
+                    for (const auto &p : a.get_dict()) {
+                        neg_dict[p.first] = mulnum(minus_one, p.second);
+                    }
+                    RCP<const Basic> neg_key = Add::from_dict(
+                        mulnum(minus_one, a.get_coef()), std::move(neg_dict));
+                    map_basic_basic new_d = d;
+                    new_d.erase(it->first);
+                    new_d[neg_key] = exp;
+                    result_ = Mul::from_dict(one, std::move(new_d));
+                    return;
+                }
+            }
+        }
+    }
+    result_ = expr;
 }
 
 RCP<const Basic> refine(const RCP<const Basic> &x,

@@ -32,6 +32,7 @@ public:
     void bvisit(const Pow &x);
     void bvisit(const Log &x);
     void bvisit(const Interval &x);
+    void bvisit(const Mul &x);
 };
 
 SYMENGINE_EXPORT
