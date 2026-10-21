@@ -146,7 +146,20 @@ llvm::Function *LLVMVisitor::get_function_type(llvm::LLVMContext *context)
 void LLVMVisitor::init(const vec_basic &inputs, const vec_basic &outputs,
                        const bool symbolic_cse, unsigned opt_level)
 {
+    func = 0;
+    membuffer.clear();
     jit.reset();
+    // clear temp state on exit from this function, including when an exception
+    // is thrown
+    struct ClearTemporaries {
+        LLVMVisitor &v;
+        ~ClearTemporaries()
+        {
+            v.symbol_ptrs.clear();
+            v.replacement_symbol_ptrs.clear();
+            v.symbols.clear();
+        }
+    } clear_temporaries{*this};
     llvm::InitializeNativeTarget();
     llvm::InitializeNativeTargetAsmPrinter();
     llvm::InitializeNativeTargetAsmParser();
@@ -308,9 +321,6 @@ void LLVMVisitor::init(const vec_basic &inputs, const vec_basic &outputs,
     membuffer.assign(obj->getBufferStart(), obj->getBufferSize());
 
     link_membuffer();
-    symbol_ptrs.clear();
-    replacement_symbol_ptrs.clear();
-    symbols.clear();
 }
 
 LLVMDoubleVisitor::LLVMDoubleVisitor() = default;
