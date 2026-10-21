@@ -107,14 +107,6 @@ public:
     const std::string &dumps() const;
     // Load a previously compiled function from a string
     void loads(const std::string &s);
-    // Address of the compiled function, of C type
-    // `void (*)(const T *inps, T *outs)` where T is the visitor's floating
-    // point type, or 0 before `init` / `loads`. It is valid as long as this
-    // visitor is alive.
-    intptr_t get_function_pointer() const
-    {
-        return func;
-    }
     void bvisit(const UnevaluatedExpr &x);
 };
 
@@ -134,6 +126,14 @@ public:
     void call(double *outs, const double *inps) const
     {
         ((double (*)(const double *, double *))func)(inps, outs);
+    }
+    using function_pointer_type = void (*)(const double *inps, double *outs);
+    function_pointer_type get_function_pointer() const
+    {
+        if (func == 0) {
+            return nullptr;
+        }
+        return reinterpret_cast<function_pointer_type>(func);
     }
     llvm::Type *get_float_type(llvm::LLVMContext *) override;
     void visit(const Tan &x) override;
@@ -169,6 +169,14 @@ public:
     void call(float *outs, const float *inps) const
     {
         ((float (*)(const float *, float *))func)(inps, outs);
+    }
+    using function_pointer_type = void (*)(const float *inps, float *outs);
+    function_pointer_type get_function_pointer() const
+    {
+        if (func == 0) {
+            return nullptr;
+        }
+        return reinterpret_cast<function_pointer_type>(func);
     }
     llvm::Type *get_float_type(llvm::LLVMContext *) override;
     void visit(const Tan &x) override;
@@ -208,6 +216,15 @@ public:
     void call(long double *outs, const long double *inps) const
     {
         ((long double (*)(const long double *, long double *))func)(inps, outs);
+    }
+    using function_pointer_type
+        = void (*)(const long double *inps, long double *outs);
+    function_pointer_type get_function_pointer() const
+    {
+        if (func == 0) {
+            return nullptr;
+        }
+        return reinterpret_cast<function_pointer_type>(func);
     }
     llvm::Type *get_float_type(llvm::LLVMContext *) override;
     void visit(const Tan &x) override;
