@@ -1,26 +1,15 @@
 #include <benchmark/benchmark.h>
-#include <symengine/basic.h>
-#include <symengine/add.h>
-#include <symengine/symbol.h>
-#include <symengine/dict.h>
-#include <symengine/integer.h>
-#include <symengine/mul.h>
-#include <symengine/pow.h>
-#include <symengine/eval_double.h>
+#include <symengine/expression.h>
+#include <symengine/functions.h>
 
-using SymEngine::Basic;
-using SymEngine::integer;
-using SymEngine::RCP;
-using SymEngine::symbol;
+using SymEngine::Expression;
 
-RCP<const Basic> get_eval_double_expression(int n)
+Expression get_eval_double_expression(int n)
 {
-    RCP<const Basic> e = sin(integer(1));
+    Expression e = sin(Expression(1));
 
     for (int i = 0; i < n; i++) {
-        e = pow(add(mul(add(e, pow(integer(2), integer(-3))), integer(3)),
-                    integer(1)),
-                div(integer(2), integer(3)));
+        e = pow((e + pow(Expression(2), -3)) * 3 + 1, Expression(2) / 3);
     }
     return e;
 }
@@ -30,7 +19,7 @@ void eval_double(benchmark::State &state)
     auto e = get_eval_double_expression(state.range(0));
     double r{0};
     for (auto _ : state) {
-        r += eval_double(*e);
+        r += SymEngine::eval_double(e);
     }
     state.SetComplexityN(state.range(0));
 }

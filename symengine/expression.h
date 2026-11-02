@@ -13,6 +13,7 @@
 #include <symengine/complex_double.h>
 #include <symengine/eval_double.h>
 #include <symengine/printers.h>
+#include <symengine/functions.h>
 
 namespace SymEngine
 {
@@ -68,6 +69,16 @@ public:
 
     Expression(const RCP<const Basic> &o) : m_basic(o) {}
 
+    //! Construct Expression from RCP of a subclass of Basic, e.g.
+    //! `Expression x = symbol("x");`
+    template <class T>
+    Expression(const RCP<const T> &o,
+               typename std::enable_if<std::is_base_of<Basic, T>::value>::type
+                   * = nullptr)
+        : m_basic(o)
+    {
+    }
+
     Expression(const std::string &s);
 
     //! Construct Expression from Expression
@@ -100,37 +111,16 @@ public:
     {
         return Expression(add(a.m_basic, b.m_basic));
     }
-    friend Expression operator+(const RCP<const Basic> &a, const Expression &b)
-    {
-        return Expression(add(a, b.m_basic));
-    }
-    friend Expression operator+(const Expression &a, const RCP<const Basic> &b)
-    {
-        return Expression(add(a.m_basic, b));
-    }
     //! Overload addition and assignment(+=)
     Expression &operator+=(const Expression &other)
     {
         m_basic = add(m_basic, other.m_basic);
         return *this;
     }
-    Expression &operator+=(const RCP<const Basic> &other)
-    {
-        m_basic = add(m_basic, other);
-        return *this;
-    }
     //! Overload subtraction
     friend Expression operator-(const Expression &a, const Expression &b)
     {
         return Expression(sub(a.m_basic, b.m_basic));
-    }
-    friend Expression operator-(const RCP<const Basic> &a, const Expression &b)
-    {
-        return Expression(sub(a, b.m_basic));
-    }
-    friend Expression operator-(const Expression &a, const RCP<const Basic> &b)
-    {
-        return Expression(sub(a.m_basic, b));
     }
     operator const RCP<const Basic> &() const
     {
@@ -151,6 +141,41 @@ public:
     {
         return Expression(m_basic->subs(subs_map));
     }
+    //! Real and imaginary parts, as a (real, imag) pair
+    std::pair<Expression, Expression> as_real_imag() const
+    {
+        RCP<const Basic> real, imag;
+        SymEngine::as_real_imag(m_basic, outArg(real), outArg(imag));
+        return std::make_pair(Expression(real), Expression(imag));
+    }
+    //! Elementary functions of an Expression, e.g. `sin(x)`, returning an
+    //! Expression. They are hidden friends, found only by argument-dependent
+    //! lookup when the argument is an Expression, so calls with an RCP and
+    //! uses of e.g. `&SymEngine::sin` still refer to the RCP<const Basic>
+    //! overloads.
+#define SYMENGINE_EXPRESSION_FUNCTION(f)                                       \
+    friend Expression f(const Expression &arg)                                 \
+    {                                                                          \
+        return Expression(SymEngine::f(arg.m_basic));                          \
+    }
+    SYMENGINE_EXPRESSION_FUNCTION(sqrt)
+    SYMENGINE_EXPRESSION_FUNCTION(cbrt)
+    SYMENGINE_EXPRESSION_FUNCTION(exp)
+    SYMENGINE_EXPRESSION_FUNCTION(log)
+    SYMENGINE_EXPRESSION_FUNCTION(abs)
+    SYMENGINE_EXPRESSION_FUNCTION(sin)
+    SYMENGINE_EXPRESSION_FUNCTION(cos)
+    SYMENGINE_EXPRESSION_FUNCTION(tan)
+    SYMENGINE_EXPRESSION_FUNCTION(asin)
+    SYMENGINE_EXPRESSION_FUNCTION(acos)
+    SYMENGINE_EXPRESSION_FUNCTION(atan)
+    SYMENGINE_EXPRESSION_FUNCTION(sinh)
+    SYMENGINE_EXPRESSION_FUNCTION(cosh)
+    SYMENGINE_EXPRESSION_FUNCTION(tanh)
+    SYMENGINE_EXPRESSION_FUNCTION(asinh)
+    SYMENGINE_EXPRESSION_FUNCTION(acosh)
+    SYMENGINE_EXPRESSION_FUNCTION(atanh)
+#undef SYMENGINE_EXPRESSION_FUNCTION
     //! Evaluation to a floating point type
     template <typename T,
               typename
@@ -184,23 +209,10 @@ public:
         m_basic = sub(m_basic, other.m_basic);
         return *this;
     }
-    Expression &operator-=(const RCP<const Basic> &other)
-    {
-        m_basic = sub(m_basic, other);
-        return *this;
-    }
     //! Overload multiplication
     friend Expression operator*(const Expression &a, const Expression &b)
     {
         return Expression(mul(a.m_basic, b.m_basic));
-    }
-    friend Expression operator*(const RCP<const Basic> &a, const Expression &b)
-    {
-        return Expression(mul(a, b.m_basic));
-    }
-    friend Expression operator*(const Expression &a, const RCP<const Basic> &b)
-    {
-        return Expression(mul(a.m_basic, b));
     }
     //! Overload multiplication and assignment (*=)
     Expression &operator*=(const Expression &other)
@@ -208,23 +220,10 @@ public:
         m_basic = mul(m_basic, other.m_basic);
         return *this;
     }
-    Expression &operator*=(const RCP<const Basic> &other)
-    {
-        m_basic = mul(m_basic, other);
-        return *this;
-    }
     //! Overload Division
     friend Expression operator/(const Expression &a, const Expression &b)
     {
         return Expression(div(a.m_basic, b.m_basic));
-    }
-    friend Expression operator/(const RCP<const Basic> &a, const Expression &b)
-    {
-        return Expression(div(a, b.m_basic));
-    }
-    friend Expression operator/(const Expression &a, const RCP<const Basic> &b)
-    {
-        return Expression(div(a.m_basic, b));
     }
     //! Overload Division and assignment (/=)
     Expression &operator/=(const Expression &other)
@@ -232,27 +231,14 @@ public:
         m_basic = div(m_basic, other.m_basic);
         return *this;
     }
-    Expression &operator/=(const RCP<const Basic> &other)
-    {
-        m_basic = div(m_basic, other);
-        return *this;
-    }
     //! Overload check equality (==)
     bool operator==(const Expression &other) const
     {
         return eq(*m_basic, *other.m_basic);
     }
-    bool operator==(const RCP<const Basic> &other) const
-    {
-        return eq(*m_basic, *other);
-    }
 
     //! Overload check not equal (!=)
     bool operator!=(const Expression &other) const
-    {
-        return not(*this == other);
-    }
-    bool operator!=(const RCP<const Basic> &other) const
     {
         return not(*this == other);
     }
@@ -264,9 +250,51 @@ public:
     }
 };
 
-inline Expression pow(const Expression &base, const Expression &exp)
+namespace detail
 {
-    return pow(base.get_basic(), exp.get_basic());
+template <class T>
+struct is_rcp_basic : std::false_type {
+};
+
+template <class T>
+struct is_rcp_basic<RCP<const T>> : std::is_base_of<Basic, T> {
+};
+
+// Types that pow and expand below accept. Other types convertible to
+// Expression (integer_class, std::string, ...) are left out so that these
+// templates don't hijack calls meant for overloads of those types.
+template <class T>
+struct is_expression_arg
+    : std::integral_constant<bool, std::is_same<T, Expression>::value
+                                       or is_rcp_basic<T>::value
+                                       or std::is_arithmetic<T>::value> {
+};
+
+// pow and expand below are templates so that they don't take part in
+// overload resolution for calls that the RCP<const Basic> overloads (or
+// ::pow(double, double)) handle. Otherwise, since RCP<const T> converts
+// implicitly to Expression, a call like `pow(x, integer(2))` with `x` an
+// RCP<const Symbol> would be ambiguous.
+template <class T, class U>
+struct enable_expression_pow
+    : std::enable_if<is_expression_arg<T>::value and is_expression_arg<U>::value
+                     and not(is_rcp_basic<T>::value and is_rcp_basic<U>::value)
+                     and not(std::is_arithmetic<T>::value
+                             and std::is_arithmetic<U>::value)> {
+};
+
+template <class T>
+struct enable_expression_expand
+    : std::enable_if<is_expression_arg<T>::value
+                     and not is_rcp_basic<T>::value> {
+};
+} // namespace detail
+
+template <class T, class U,
+          typename = typename detail::enable_expression_pow<T, U>::type>
+inline Expression pow(const T &base, const U &exp)
+{
+    return pow(Expression(base).get_basic(), Expression(exp).get_basic());
 }
 
 inline void mp_pow_ui(Expression &res, const Expression &base,
@@ -275,9 +303,11 @@ inline void mp_pow_ui(Expression &res, const Expression &base,
     res = pow(base, Expression(integer(static_cast<signed long>(exp))));
 }
 
-inline Expression expand(const Expression &arg)
+template <class T,
+          typename = typename detail::enable_expression_expand<T>::type>
+inline Expression expand(const T &arg)
 {
-    return expand(arg.get_basic());
+    return expand(Expression(arg).get_basic());
 }
 
 inline bool unified_eq(const Expression &a, const Expression &b)

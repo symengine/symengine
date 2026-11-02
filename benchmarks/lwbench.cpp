@@ -3,18 +3,10 @@
 #include <cstdlib>
 #include <iomanip>
 
-#include "symengine/ntheory.h"
-#include <symengine/mul.h>
-#include <symengine/integer.h>
-#include <symengine/basic.h>
-#include "symengine/constants.h"
-#include <symengine/add.h>
-#include <symengine/pow.h>
-#include <symengine/symbol.h>
+#include <symengine/ntheory.h>
+#include <symengine/expression.h>
 
-using SymEngine::add;
-using SymEngine::Basic;
-using SymEngine::div;
+using SymEngine::Expression;
 using SymEngine::factorial;
 using SymEngine::gcd;
 using SymEngine::Integer;
@@ -30,7 +22,7 @@ double A()
 {
     auto t1 = std::chrono::high_resolution_clock::now();
     for (int i = 1; i <= 100; i++) {
-        div(factorial(1000 + i), factorial(900 + i));
+        Expression(factorial(1000 + i)) / factorial(900 + i);
     }
     auto t2 = std::chrono::high_resolution_clock::now();
 
@@ -67,14 +59,13 @@ double C()
 
 double D()
 {
-    RCP<const Basic> s = integer(0);
-    RCP<const Basic> y = symbol("y");
-    RCP<const Basic> t = symbol("t");
+    Expression s = 0;
+    Expression y = symbol("y");
+    Expression t = symbol("t");
 
     auto t1 = std::chrono::high_resolution_clock::now();
     for (int i = 1; i <= 10; i++) {
-        s = add(s, div(mul(integer(i), mul(y, pow(t, integer(i)))),
-                       pow(add(y, mul(integer(i), t)), integer(i))));
+        s = s + i * (y * pow(t, i)) / pow(y + i * t, i);
     }
     auto t2 = std::chrono::high_resolution_clock::now();
 
@@ -83,14 +74,13 @@ double D()
 
 double E()
 {
-    RCP<const Basic> s = integer(0);
-    RCP<const Basic> y = symbol("y");
-    RCP<const Basic> t = symbol("t");
+    Expression s = 0;
+    Expression y = symbol("y");
+    Expression t = symbol("t");
 
     auto t1 = std::chrono::high_resolution_clock::now();
     for (int i = 1; i <= 10; i++) {
-        s = add(s, div(mul(integer(i), mul(y, pow(t, integer(i)))),
-                       pow(add(y, mul(integer(abs(5 - i)), t)), integer(i))));
+        s = s + i * (y * pow(t, i)) / pow(y + abs(5 - i) * t, i);
     }
     auto t2 = std::chrono::high_resolution_clock::now();
     return std::chrono::duration<double>(t2 - t1).count();

@@ -5,29 +5,20 @@
 #include <symengine/lambda_double.h>
 #include <symengine/llvm_double.h>
 #include <math.h>
-#include <symengine/add.h>
-#include <symengine/integer.h>
-#include <symengine/mul.h>
-#include <symengine/pow.h>
-#include <symengine/symbol.h>
+#include <symengine/expression.h>
 #include <symengine/functions.h>
 #include <symengine/matrix.h>
 #include <array>
 
 using SymEngine::add;
-using SymEngine::Basic;
 using SymEngine::cos;
 using SymEngine::DenseMatrix;
-using SymEngine::E;
+using SymEngine::Expression;
 using SymEngine::integer;
 using SymEngine::LambdaRealDoubleVisitor;
 using SymEngine::LLVMDoubleVisitor;
 using SymEngine::LLVMFloatVisitor;
 using SymEngine::log;
-using SymEngine::mul;
-using SymEngine::pi;
-using SymEngine::pow;
-using SymEngine::RCP;
 using SymEngine::sin;
 using SymEngine::sqrt;
 using SymEngine::symbol;
@@ -93,12 +84,11 @@ struct Expr1 {
     vec_basic vec{{symbol("x"), symbol("y"), symbol("z")}};
     vec_basic expr()
     {
-        vec_basic r{symbol("r0")};
-        r[0] = sin(add(vec[0],
-                       cos(add(mul(vec[1], vec[2]), pow(vec[0], integer(2))))));
-        r[0] = mul(add(integer(3), r[0]), add(integer(2), r[0]));
-        r[0] = pow(add(integer(5), r[0]), add(integer(-2), r[0]));
-        return r;
+        Expression x = vec[0], y = vec[1], z = vec[2];
+        Expression r = sin(x + cos(y * z + pow(x, 2)));
+        r = (3 + r) * (2 + r);
+        r = pow(5 + r, r - 2);
+        return {r};
     }
 };
 
@@ -106,11 +96,8 @@ struct Expr2 {
     vec_basic vec{{symbol("x"), symbol("y"), symbol("z")}};
     vec_basic expr()
     {
-        vec_basic r{symbol("r0"), symbol("r1"), symbol("r2")};
-        r[0] = mul(integer(2), add(vec[0], add(vec[0], mul(vec[1], vec[2]))));
-        r[1] = add(vec[0], add(vec[0], mul(vec[2], vec[1])));
-        r[2] = mul(integer(-2), add(vec[0], add(vec[0], mul(vec[1], vec[2]))));
-        return r;
+        Expression x = vec[0], y = vec[1], z = vec[2];
+        return {2 * (x + (x + y * z)), x + (x + z * y), -2 * (x + (x + y * z))};
     }
 };
 
@@ -119,10 +106,8 @@ struct Expr3 {
     vec_basic vec{{symbol("x"), symbol("y"), symbol("z")}};
     vec_basic expr()
     {
-        vec_basic r{symbol("r0")};
-        auto &x = vec[0];
-        auto &y = vec[1];
-        auto &z = vec[2];
+        const Expression E = SymEngine::E, pi = SymEngine::pi;
+        Expression x = vec[0], y = vec[1], z = vec[2];
         vec_basic v = {log(x),
                        abs(x),
                        tan(x),
@@ -139,16 +124,13 @@ struct Expr3 {
                        loggamma(x),
                        erf(x),
                        erfc(x),
-                       add(pi, div(integer(1), integer(3)))};
-        r[0] = mul(add(sin(x), add(mul(pow(y, integer(4)), mul(z, integer(2))),
-                                   pow(sin(x), integer(2)))),
-                   add(v));
+                       pi + Expression(1) / 3};
+        Expression r
+            = (sin(x) + (pow(y, 4) * (z * 2) + pow(sin(x), 2))) * add(v);
         for (int i = 0; i < 4; ++i) {
-            r[0] = mul(
-                add(pow(integer(2), E), add(r[0], pow(x, pow(E, cos(x))))),
-                r[0]);
+            r = (pow(2, E) + (r + pow(x, pow(E, cos(x))))) * r;
         }
-        return r;
+        return {r};
     }
 };
 
@@ -159,12 +141,12 @@ struct Expr4 {
                   symbol("d"), symbol("e"), symbol("f")};
     vec_basic expr()
     {
-        RCP<const Basic> e = integer(23);
+        Expression e = 23;
         const std::size_t n{vec.size()};
         for (std::size_t i = 0; i < n; ++i) {
-            e = pow(e, add(cos(sqrt(log(add(
-                               integer(3), sin(pow(vec[n - i - 1], vec[i])))))),
-                           div(integer(1), e)));
+            e = pow(e, cos(sqrt(log(Expression(3)
+                                    + sin(pow(vec[n - i - 1], vec[i])))))
+                           + Expression(1) / e);
         }
         e = expand(e);
         DenseMatrix M(1, 1, {e});
@@ -186,7 +168,7 @@ struct Expr5 {
                   symbol("d"), symbol("e"), symbol("f")};
     vec_basic expr()
     {
-        RCP<const Basic> e = integer(23);
+        Expression e = 23;
         const std::size_t n{vec.size()};
         for (std::size_t i = 0; i < n; ++i) {
             e = pow(e, cos(sqrt(log(add(integer(3),
@@ -218,14 +200,12 @@ struct Expr6 {
         const std::size_t n{vec.size()};
         vec_basic expression;
         for (std::size_t i = 0; i < n; ++i) {
-            auto &u = vec[i];
-            auto &u_left = vec[(i + n - 1) % n];
-            auto &u_right = vec[(i + 1) % n];
-            auto diffusion
-                = mul(integer(3), add({u_left, mul(integer(-2), u), u_right}));
-            auto reaction
-                = mul(u, add(integer(1), mul(integer(-1), pow(u, integer(2)))));
-            expression.push_back(add(diffusion, reaction));
+            Expression u = vec[i];
+            Expression u_left = vec[(i + n - 1) % n];
+            Expression u_right = vec[(i + 1) % n];
+            Expression diffusion = 3 * (u_left - 2 * u + u_right);
+            Expression reaction = u * (1 - pow(u, 2));
+            expression.push_back(diffusion + reaction);
         }
         return expression;
     }

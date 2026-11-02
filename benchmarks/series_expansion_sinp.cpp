@@ -5,21 +5,13 @@
 #include <iostream>
 #include <chrono>
 
+#include <symengine/expression.h>
 #include <symengine/functions.h>
-#include <symengine/symbol.h>
-#include <symengine/add.h>
-#include <symengine/integer.h>
 #include <symengine/series_piranha.h>
 
-using SymEngine::Basic;
 using SymEngine::cos;
-using SymEngine::integer;
-using SymEngine::mul;
-using SymEngine::RCP;
-using SymEngine::rcp_dynamic_cast;
-using SymEngine::series;
+using SymEngine::Expression;
 using SymEngine::sin;
-using SymEngine::Symbol;
 using SymEngine::symbol;
 using SymEngine::UPSeriesPiranha;
 
@@ -27,9 +19,9 @@ int main(int argc, char *argv[])
 {
     SymEngine::print_stack_on_segfault();
 
-    RCP<const Symbol> x = symbol("x");
+    Expression x = symbol("x");
     int N = 100;
-    auto ex = sin(cos(add(x, integer(1))));
+    Expression ex = sin(cos(x + 1));
 
     auto t1 = std::chrono::high_resolution_clock::now();
     auto ex1 = UPSeriesPiranha::series(ex, "x", N);
