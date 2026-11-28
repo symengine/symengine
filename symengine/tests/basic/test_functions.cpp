@@ -2158,7 +2158,7 @@ TEST_CASE("Acot: functions", "[functions]")
     REQUIRE(eq(*r1, *r2));
 
     r1 = acot(im1);
-    r2 = mul(i3, div(pi, integer(4)));
+    r2 = div(pi, integer(-4));
     REQUIRE(eq(*r1, *r2));
 
     r1 = acot(div(one, sqrt(i3)));
@@ -2166,7 +2166,7 @@ TEST_CASE("Acot: functions", "[functions]")
     REQUIRE(eq(*r1, *r2));
 
     r1 = acot(mul(im1, add(one, sqrt(i2))));
-    r2 = div(mul(pi, integer(7)), integer(8));
+    r2 = div(pi, integer(-8));
     REQUIRE(eq(*r1, *r2));
 
     r1 = acot(sub(sqrt(i2), one));
@@ -2178,13 +2178,26 @@ TEST_CASE("Acot: functions", "[functions]")
     REQUIRE(eq(*r1, *r2));
 
     r1 = acot(mul(im1, sqrt(add(i5, mul(i2, sqrt(i5))))));
-    r2 = div(mul(pi, integer(9)), mul(i5, i2));
+    r2 = div(pi, integer(-10));
     REQUIRE(eq(*r1, *r2));
 
     r1 = acot(real_double(2.0));
     REQUIRE(is_a<RealDouble>(*r1));
     REQUIRE(std::abs(down_cast<const RealDouble &>(*r1).i - 0.463647609000806)
             < 1e-12);
+
+    // The exact values agree with the numerical evaluation, atan(1/x)
+    for (const RCP<const Basic> &v : std::vector<RCP<const Basic>>{
+             one, im1, sqrt(i3), neg(sqrt(i3)), div(one, sqrt(i3)),
+             div(im1, sqrt(i3)), add(one, sqrt(i2)), neg(add(one, sqrt(i2))),
+             sub(sqrt(i2), one), sub(one, sqrt(i2)), sub(i2, sqrt(i3)),
+             sub(sqrt(i3), i2), sqrt(add(i5, mul(i2, sqrt(i5)))),
+             neg(sqrt(add(i5, mul(i2, sqrt(i5)))))}) {
+        r1 = acot(v);
+        REQUIRE(not is_a<ACot>(*r1));
+        REQUIRE(std::abs(eval_double(*r1) - std::atan(1.0 / eval_double(*v)))
+                < 1e-12);
+    }
 
     RCP<const ACot> r4 = make_rcp<ACot>(i2);
     REQUIRE(not(r4->is_canonical(zero)));
