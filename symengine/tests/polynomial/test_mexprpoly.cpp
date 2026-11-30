@@ -766,3 +766,43 @@ TEST_CASE("MExprPoly from_poly", "[MExprPoly]")
 
     REQUIRE(eq(*MExprPoly::from_poly(*upoly), *mpoly));
 }
+
+TEST_CASE("MExprPoly printing", "[MExprPoly]")
+{
+    RCP<const Symbol> x = symbol("x");
+    RCP<const Symbol> y = symbol("y");
+
+    RCP<const MExprPoly> p1
+        = MExprPoly::from_dict({x}, {{{1}, Expression(-1)}});
+    REQUIRE(p1->__str__() == "-x");
+
+    RCP<const MExprPoly> p2
+        = MExprPoly::from_dict({x, y}, {{{1, 1}, Expression(-1)}});
+    REQUIRE(p2->__str__() == "-x*y");
+
+    RCP<const MExprPoly> p3
+        = MExprPoly::from_dict({x}, {{{0}, Expression(-1)}});
+    REQUIRE(p3->__str__() == "-1");
+
+    RCP<const MExprPoly> p4
+        = MExprPoly::from_dict({x}, {{{1}, Expression(-2)}});
+    REQUIRE(p4->__str__() == "-2*x");
+
+    RCP<const MExprPoly> p5 = MExprPoly::from_dict({x}, {{{1}, Expression(1)}});
+    REQUIRE(p5->__str__() == "x");
+
+    RCP<const MExprPoly> p6 = MExprPoly::from_dict({x}, {{{0}, Expression(1)}});
+    REQUIRE(p6->__str__() == "1");
+
+    RCP<const MExprPoly> p7 = MExprPoly::from_dict(
+        {x}, {{{1}, Expression(-1)}, {{2}, Expression(1)}});
+    REQUIRE(p7->__str__() == "-x + x**2");
+
+    RCP<const MExprPoly> p8 = MExprPoly::from_dict(
+        {x, y}, {{{1, 0}, Expression(1)}, {{0, 1}, Expression(-1)}});
+    REQUIRE(p8->__str__() == "-y + x");
+
+    RCP<const MExprPoly> p9 = MExprPoly::from_dict(
+        {x}, {{{1}, Expression(-1)}, {{0}, Expression(-1)}});
+    REQUIRE(p9->__str__() == "-1 - x");
+}
