@@ -1577,7 +1577,7 @@ RCP<const Basic> acot(const RCP<const Basic> &arg)
     else if (eq(*arg, *one))
         return div(pi, mul(i2, i2));
     else if (eq(*arg, *minus_one))
-        return mul(i3, div(pi, mul(i2, i2)));
+        return mul(minus_one, div(pi, mul(i2, i2)));
     else if (is_a_Number(*arg)
              and not down_cast<const Number &>(*arg).is_exact()) {
         return down_cast<const Number &>(*arg).get_eval().acot(*arg);
@@ -1586,6 +1586,11 @@ RCP<const Basic> acot(const RCP<const Basic> &arg)
     RCP<const Basic> index;
     bool b = inverse_lookup(inverse_tct(), arg, outArg(index));
     if (b) {
+        // acot(x) = atan(1/x) lies in (-pi/2, pi/2], like its numerical
+        // evaluation: pi/2 - atan(x) for x > 0 and -pi/2 - atan(x) for x < 0
+        if (could_extract_minus(*index)) {
+            return sub(div(mul(minus_one, pi), i2), div(pi, index));
+        }
         return sub(div(pi, i2), div(pi, index));
     } else {
         return make_rcp<const ACot>(arg);
