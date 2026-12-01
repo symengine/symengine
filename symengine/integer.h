@@ -208,6 +208,9 @@ inline RCP<const Integer> integer(integer_class i)
 //! Integer Square root
 SYMENGINE_EXPORT RCP<const Integer> isqrt(const Integer &n);
 //! Integer nth root
+//! Sets `r` to the integer part of the nth root of `a` and returns nonzero if
+//! the root is exact. `n` must be nonzero, and odd if `a` is negative: the
+//! caller has to check this.
 SYMENGINE_EXPORT
 int i_nth_root(const Ptr<RCP<const Integer>> &r, const Integer &a,
                unsigned long int n);

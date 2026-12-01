@@ -215,8 +215,8 @@ bool Rational::nth_root(const Ptr<RCP<const Number>> &the_rat,
 {
     if (n == 0)
         throw SymEngineException("i_nth_root: Can not find Zeroth root");
-    if (n % 2 == 0 and this->is_negative())
-        return false;
+    SYMENGINE_ASSERT_MSG(n % 2 == 1 or not this->is_negative(),
+                         "Rational::nth_root: even root of a negative number");
 
 #if SYMENGINE_INTEGER_CLASS != SYMENGINE_BOOSTMP
     rational_class r;

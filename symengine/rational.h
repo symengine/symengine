@@ -96,6 +96,8 @@ public:
 
     bool is_perfect_power(bool is_expected = false) const override;
     // \return true if there is a exact nth root of self.
+    // `n` must be nonzero, and odd if self is negative: the caller has to
+    // check this.
     bool nth_root(const Ptr<RCP<const Number>> &,
                   unsigned long n) const override;
 
