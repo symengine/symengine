@@ -283,6 +283,13 @@ TEST_CASE("cubic and quartic polynomials", "[Solve]")
     poly = add(qx, sqx);
     soln = solve(poly, x, reals);
     REQUIRE(eq(*soln, *finiteset({zero})));
+    soln = solve(poly, x, interval(one, i3));
+    REQUIRE(eq(*soln, *emptyset()));
+
+    poly = add({qx, mul(integer(-12), cbx), mul(integer(51), sqx),
+                mul(integer(-88), x), integer(48)});
+    soln = solve(poly, x, interval(i3, integer(4)));
+    REQUIRE(eq(*soln, *finiteset({i3, integer(4)})));
 }
 
 TEST_CASE("Higher order(degree >=5) polynomials", "[Solve]")
