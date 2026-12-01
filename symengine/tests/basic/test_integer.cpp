@@ -8,6 +8,7 @@
 
 using SymEngine::add;
 using SymEngine::Basic;
+using SymEngine::DomainError;
 using SymEngine::Integer;
 using SymEngine::integer;
 using SymEngine::integer_class;
@@ -81,6 +82,12 @@ TEST_CASE("i_nth_root: integer", "[integer]")
         i_nth_root(outArg(r), *rcp_static_cast<const Integer>(sub(c2, i1)), 2)
         == 0);
     REQUIRE(eq(*r, *sub(c, i1)));
+
+    // Even roots of negative numbers used to abort with SIGFPE (GMP)
+    CHECK_THROWS_AS(i_nth_root(outArg(r), *integer(-4), 2), DomainError);
+    CHECK_THROWS_AS(i_nth_root(outArg(r), *integer(-1), 4), DomainError);
+    REQUIRE(i_nth_root(outArg(r), *integer(-8), 3) != 0);
+    REQUIRE(eq(*r, *integer(-2)));
 }
 
 TEST_CASE("perfect_power_square: integer", "[integer]")
