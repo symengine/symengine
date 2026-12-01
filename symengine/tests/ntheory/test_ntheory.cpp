@@ -700,6 +700,40 @@ TEST_CASE("test_nthroot_mod(): ntheory", "[ntheory]")
                       SymEngine::RCPBasicKeyEq());
     REQUIRE(same == true);
 
+    // Roots modulo a power of 2 are reduced into [0, m)
+    roots.clear();
+    nthroot_mod_list(roots, i4, i2, integer(32));
+    v = {integer(2),  integer(6),  integer(10), integer(14),
+         integer(18), integer(22), integer(26), integer(30)};
+    REQUIRE(roots.size() == v.size());
+    same = std::equal(v.begin(), v.end(), roots.begin(),
+                      SymEngine::RCPBasicKeyEq());
+    REQUIRE(same == true);
+    for (unsigned long m = 8; m <= 128; m *= 2) {
+        for (unsigned long n = 2; n <= 8; ++n) {
+            for (unsigned long a = 0; a < m; ++a) {
+                unsigned long count = 0;
+                for (unsigned long x = 0; x < m; ++x) {
+                    unsigned long t = 1;
+                    for (unsigned long j = 0; j < n; ++j)
+                        t = t * x % m;
+                    if (t == a)
+                        ++count;
+                }
+                roots.clear();
+                nthroot_mod_list(roots, integer(a), integer(n), integer(m));
+                REQUIRE(roots.size() == count);
+                for (size_t i = 0; i < roots.size(); ++i) {
+                    REQUIRE(roots[i]->as_integer_class() >= integer_class(0));
+                    REQUIRE(roots[i]->as_integer_class() < integer_class(m));
+                    if (i > 0)
+                        REQUIRE(roots[i - 1]->as_integer_class()
+                                < roots[i]->as_integer_class());
+                }
+            }
+        }
+    }
+
     roots.clear();
     nthroot_mod_list(roots, i1, i18, zero);
     REQUIRE(roots.size() == 0);

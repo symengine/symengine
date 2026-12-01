@@ -1231,7 +1231,9 @@ bool _nthroot_mod_prime_power(std::vector<RCP<const Integer>> &roots,
                 t = pk / pc * root;
                 for (unsigned i = 0; i < 2; ++i) {
                     for (unsigned long j = 0; j < pc; ++j) {
-                        roots.push_back(integer(root));
+                        integer_class red;
+                        mp_fdiv_r(red, root, pk);
+                        roots.push_back(integer(std::move(red)));
                         root += t;
                     }
                     root = t - root;
