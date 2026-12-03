@@ -268,6 +268,7 @@ public:
     virtual RCP<const Basic> asech(const Basic &) const = 0;
     virtual RCP<const Basic> log(const Basic &) const = 0;
     virtual RCP<const Basic> gamma(const Basic &) const = 0;
+    virtual RCP<const Basic> loggamma(const Basic &) const = 0;
     virtual RCP<const Basic> abs(const Basic &) const = 0;
     virtual RCP<const Basic> exp(const Basic &) const = 0;
     virtual RCP<const Basic> floor(const Basic &) const = 0;

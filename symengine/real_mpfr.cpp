@@ -1026,6 +1026,34 @@ class EvaluateMPFR : public Evaluate
             throw NotImplementedError("Not Implemented.");
         }
     }
+    RCP<const Basic> loggamma(const Basic &x) const override
+    {
+        SYMENGINE_ASSERT(is_a<RealMPFR>(x))
+        mpfr_srcptr x_ = down_cast<const RealMPFR &>(x).i.get_mpfr_t();
+        if (mpfr_nan_p(x_) or mpfr_cmp_si(x_, 0) > 0 or mpfr_inf_p(x_)
+            or mpfr_integer_p(x_)) {
+            mpfr_class t(mpfr_get_prec(x_));
+            mpfr_lngamma(t.get_mpfr_t(), x_, MPFR_RNDN);
+            return real_mpfr(std::move(t));
+        }
+#ifdef HAVE_SYMENGINE_MPC
+        mpfr_prec_t prec = mpfr_get_prec(x_);
+        mpfr_class re(prec), im(prec), pi_val(prec);
+        int signp = 0;
+        mpfr_lgamma(re.get_mpfr_t(), &signp, x_, MPFR_RNDN);
+        mpfr_floor(im.get_mpfr_t(), x_);
+        mpfr_const_pi(pi_val.get_mpfr_t(), MPFR_RNDN);
+        mpfr_mul(im.get_mpfr_t(), im.get_mpfr_t(), pi_val.get_mpfr_t(),
+                 MPFR_RNDN);
+        mpc_class res(prec);
+        mpc_set_fr_fr(res.get_mpc_t(), re.get_mpfr_t(), im.get_mpfr_t(),
+                      MPFR_RNDN);
+        return complex_mpc(std::move(res));
+#else
+        throw SymEngineException(
+            "Result is complex. Recompile with MPC support.");
+#endif
+    }
     RCP<const Basic> exp(const Basic &x) const override
     {
         SYMENGINE_ASSERT(is_a<RealMPFR>(x))

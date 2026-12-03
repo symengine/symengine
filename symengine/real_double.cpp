@@ -3,11 +3,61 @@
  *  Class for RealDouble built on top of Number class
  *
  **/
+#include <cmath>
+#include <limits>
 #include <symengine/complex_double.h>
 #include <symengine/eval_double.h>
 
 namespace SymEngine
 {
+
+std::complex<double> complex_loggamma(std::complex<double> z)
+{
+    static const double coeffs[9] = {
+        0.99999999999980993,  676.5203681218851,     -1259.1392167224028,
+        771.32342877765313,   -176.61502916214059,   12.507343278686905,
+        -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
+    };
+    const double pi_d = std::acos(-1.0);
+    const double x = z.real();
+    const double y = z.imag();
+
+    if (std::isnan(x) or std::isnan(y)) {
+        return std::complex<double>(std::numeric_limits<double>::quiet_NaN(),
+                                    std::numeric_limits<double>::quiet_NaN());
+    }
+    if (y == 0.0) {
+        if (x > 0.0 or not std::isfinite(x) or x == std::trunc(x)) {
+            return std::complex<double>(std::lgamma(x), 0.0);
+        }
+        return std::complex<double>(std::lgamma(x), std::floor(x) * pi_d);
+    }
+    if (x < 0.5) {
+        if (std::abs(z) < 0.25) {
+            return complex_loggamma(z + 1.0) - std::log(z);
+        }
+        const double x_frac = x - std::round(x);
+        const double angle
+            = (y > 0.0) ? (2.0 * pi_d * x_frac) : (-2.0 * pi_d * x_frac);
+        const std::complex<double> exp_t
+            = std::exp(std::complex<double>(-2.0 * pi_d * std::abs(y), angle));
+        const std::complex<double> imag_unit(0.0, 1.0);
+        const std::complex<double> log_sin
+            = -std::log(2.0)
+              + imag_unit * pi_d * (y > 0.0 ? (0.5 - z) : (z - 0.5))
+              + std::log(1.0 - exp_t);
+        return std::log(pi_d) - log_sin - complex_loggamma(1.0 - z);
+    }
+
+    const std::complex<double> z1 = z - 1.0;
+    std::complex<double> sum(coeffs[0], 0.0);
+    for (int k = 1; k < 9; ++k) {
+        sum += coeffs[k] / (z1 + static_cast<double>(k));
+    }
+    const std::complex<double> t = z1 + 7.5;
+    return 0.5 * std::log(2.0 * pi_d) + (z1 + 0.5) * std::log(t) - t
+           + std::log(sum);
+}
 
 RealDouble::RealDouble(double i)
 {
@@ -158,6 +208,16 @@ class EvaluateRealDouble : public EvaluateDouble<RealDouble>
         SYMENGINE_ASSERT(is_a<RealDouble>(x))
         return number(std::tgamma(down_cast<const RealDouble &>(x).i));
     }
+    RCP<const Basic> loggamma(const Basic &x) const override
+    {
+        SYMENGINE_ASSERT(is_a<RealDouble>(x))
+        double d = down_cast<const RealDouble &>(x).i;
+        if (std::isnan(d) or d > 0.0 or not std::isfinite(d)
+            or d == std::trunc(d)) {
+            return number(std::lgamma(d));
+        }
+        return number(complex_loggamma(std::complex<double>(d, 0.0)));
+    }
     RCP<const Basic> asin(const Basic &x) const override
     {
         SYMENGINE_ASSERT(is_a<RealDouble>(x))
@@ -287,6 +347,11 @@ class EvaluateComplexDouble : public EvaluateDouble<ComplexDouble>
     {
         SYMENGINE_ASSERT(is_a<ComplexDouble>(x))
         throw NotImplementedError("Not Implemented.");
+    }
+    RCP<const Basic> loggamma(const Basic &x) const override
+    {
+        SYMENGINE_ASSERT(is_a<ComplexDouble>(x))
+        return number(complex_loggamma(down_cast<const ComplexDouble &>(x).i));
     }
     RCP<const Basic> asin(const Basic &x) const override
     {

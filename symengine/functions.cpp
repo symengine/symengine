@@ -3229,6 +3229,9 @@ bool LogGamma::is_canonical(const RCP<const Basic> &arg) const
             or eq(*integer(3), *arg_int)) {
             return false;
         }
+    } else if (is_a_Number(*arg)
+               and not down_cast<const Number &>(*arg).is_exact()) {
+        return false;
     }
     return true;
 }
@@ -3255,6 +3258,9 @@ RCP<const Basic> loggamma(const RCP<const Basic> &arg)
         } else if (eq(*integer(3), *arg_int)) {
             return log(integer(2));
         }
+    } else if (is_a_Number(*arg)
+               and not down_cast<const Number &>(*arg).is_exact()) {
+        return down_cast<const Number &>(*arg).get_eval().loggamma(*arg);
     }
     return make_rcp<const LogGamma>(arg);
 }

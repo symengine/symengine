@@ -229,7 +229,15 @@ TEST_CASE("eval_complex_double: eval_double", "[eval_double]")
         {log(div(pi, mul(E, r1))),
          std::complex<double>(-1.38670227775307, -1.57079632679490)},
         {add(abs(r1), complex_double(std::complex<double>(0.1, 0.1))),
-         std::complex<double>(4.72479554547038, 0.1)}};
+         std::complex<double>(4.72479554547038, 0.1)},
+        {loggamma(Complex::from_two_nums(*integer(1), *integer(2))),
+         std::complex<double>(-1.876078786430929, 0.1296463163097883)},
+        {loggamma(Complex::from_two_nums(*integer(-1), *integer(2))),
+         std::complex<double>(-3.373944923207925, -3.475593946280811)},
+        {loggamma(Complex::from_two_nums(*integer(-1), *integer(-2))),
+         std::complex<double>(-3.373944923207925, 3.475593946280811)},
+        {loggamma(div(integer(-1), integer(2))),
+         std::complex<double>(1.2655121234846454, -3.141592653589793)}};
 
     for (unsigned i = 0; i < vec.size(); i++) {
         std::complex<double> val = eval_complex_double(*vec[i].first);
