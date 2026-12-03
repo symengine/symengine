@@ -986,6 +986,8 @@ void StrPrinter::bvisit(const MExprPoly &x)
             t = t.substr(1);
         } else if (!first) {
             s << " + ";
+        } else if (c == -1) {
+            s << "-";
         }
         unsigned int i = 0;
         std::ostringstream expr;
