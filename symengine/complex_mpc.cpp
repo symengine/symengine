@@ -904,6 +904,10 @@ class EvaluateMPC : public Evaluate
     {
         throw NotImplementedError("Not Implemented.");
     }
+    RCP<const Basic> loggamma(Basic const &) const override
+    {
+        throw NotImplementedError("Not Implemented.");
+    }
     RCP<const Basic> exp(const Basic &x) const override
     {
         SYMENGINE_ASSERT(is_a<ComplexMPC>(x))
