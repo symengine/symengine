@@ -130,6 +130,8 @@ int i_nth_root(const Ptr<RCP<const Integer>> &r, const Integer &a,
 {
     if (n == 0)
         throw SymEngineException("i_nth_root: Can not find Zeroth root");
+    SYMENGINE_ASSERT_MSG(n % 2 == 1 or not a.is_negative(),
+                         "i_nth_root: even root of a negative number");
 
     int ret_val;
     integer_class t;

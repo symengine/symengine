@@ -81,6 +81,9 @@ TEST_CASE("i_nth_root: integer", "[integer]")
         i_nth_root(outArg(r), *rcp_static_cast<const Integer>(sub(c2, i1)), 2)
         == 0);
     REQUIRE(eq(*r, *sub(c, i1)));
+
+    REQUIRE(i_nth_root(outArg(r), *integer(-8), 3) != 0);
+    REQUIRE(eq(*r, *integer(-2)));
 }
 
 TEST_CASE("perfect_power_square: integer", "[integer]")
