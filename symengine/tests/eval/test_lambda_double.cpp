@@ -286,8 +286,12 @@ TEST_CASE("LambdaRealDoubleVisitor is empty after a failed init",
     for (bool cse : {false, true}) {
         LambdaRealDoubleVisitor v;
         v.init({x, y, z}, {r, s}, cse);
+        REQUIRE(v.get_num_inputs() == 3);
+        REQUIRE(v.get_num_outputs() == 2);
         // w is not an input: fails after r and s have been compiled
         CHECK_THROWS_AS(v.init({x, y, z}, {r, s, w}, cse), SymEngineException);
+        REQUIRE(v.get_num_inputs() == 0);
+        REQUIRE(v.get_num_outputs() == 0);
         // call writes nothing
         d[0] = d[1] = d[2] = -1.0;
         v.call(d, inps);
@@ -650,6 +654,8 @@ TEST_CASE("Check llvm save and load", "[llvm_double]")
     d = v.call({0.4, 2.0, 3.0});
     d2 = v2.call({0.4, 2.0, 3.0});
     REQUIRE(::fabs((d - d2) / d) < 1e-12);
+    REQUIRE(v2.get_num_inputs() == 3);
+    REQUIRE(v2.get_num_outputs() == 1);
 
     // Test that dumping and loading on a loaded object also works
     auto &s2 = v2.dumps();
@@ -693,9 +699,13 @@ TEST_CASE("LLVMDoubleVisitor is uninitialized after a failed init",
         LLVMDoubleVisitor v;
         v.init({x, y, z}, {r, s}, cse);
         REQUIRE(v.get_function_pointer() != nullptr);
+        REQUIRE(v.get_num_inputs() == 3);
+        REQUIRE(v.get_num_outputs() == 2);
         // w is not an input: fails after r and s have been compiled
         CHECK_THROWS_AS(v.init({x, y, z}, {r, s, w}, cse), SymEngineException);
         REQUIRE(v.get_function_pointer() == nullptr);
+        REQUIRE(v.get_num_inputs() == 0);
+        REQUIRE(v.get_num_outputs() == 0);
         REQUIRE(v.dumps().empty());
         // the visitor can be initialized again
         v.init({x, y, z}, {r, s}, cse);
@@ -725,10 +735,15 @@ TEST_CASE("LLVMDoubleVisitor is uninitialized after a failed loads",
     const std::string valid = v.dumps();
     CHECK_THROWS(v.loads("not an object file"));
     REQUIRE(v.get_function_pointer() == nullptr);
+    REQUIRE(v.get_num_inputs() == 0);
+    REQUIRE(v.get_num_outputs() == 0);
     REQUIRE(v.dumps().empty());
     // a valid object file can be loaded again
     v.loads(valid);
     REQUIRE(v.get_function_pointer() != nullptr);
+    // the input and output counts are saved by dumps
+    REQUIRE(v.get_num_inputs() == 1);
+    REQUIRE(v.get_num_outputs() == 1);
     v.call(&d, inps);
     REQUIRE(::fabs(d - 3.0) < 1e-12);
 }

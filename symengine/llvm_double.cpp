@@ -91,6 +91,26 @@ T get_or_throw(llvm::Expected<T> expected)
     throw_if_error(expected.takeError());
     return std::move(*expected);
 }
+
+// Return the address of a symbol in the JIT, or 0 if it is not defined
+intptr_t lookup_address(llvm::orc::LLJIT &jit, const char *name)
+{
+    auto symbol = jit.lookup(name);
+    if (not symbol) {
+        llvm::consumeError(symbol.takeError());
+        return 0;
+    }
+#if (LLVM_VERSION_MAJOR < 15)
+    return (intptr_t)symbol->getAddress();
+#else
+    return (intptr_t)symbol->getValue();
+#endif
+}
+
+// Names of the constants holding the number of inputs and outputs of the
+// compiled function, saved in the object code so that loads can read them
+const char *num_inputs_name = "symengine_num_inputs";
+const char *num_outputs_name = "symengine_num_outputs";
 } // namespace
 
 LLVMVisitor::LLVMVisitor() = default;
@@ -147,6 +167,8 @@ void LLVMVisitor::init(const vec_basic &inputs, const vec_basic &outputs,
                        const bool symbolic_cse, unsigned opt_level)
 {
     func = 0;
+    num_inputs = 0;
+    num_outputs = 0;
     membuffer.clear();
     jit.reset();
     // clear temp state on exit from this function, including when an exception
@@ -186,6 +208,16 @@ void LLVMVisitor::init(const vec_basic &inputs, const vec_basic &outputs,
     mod = module.get();
 
     auto F = get_function_type(context.get());
+
+    // Save the number of inputs and outputs in the object code
+    auto size_type = llvm::Type::getInt64Ty(*context);
+    for (auto &p : {std::make_pair(num_inputs_name, inputs.size()),
+                    std::make_pair(num_outputs_name, outputs.size())}) {
+        new llvm::GlobalVariable(*mod, size_type, /*isConstant=*/true,
+                                 llvm::GlobalValue::ExternalLinkage,
+                                 llvm::ConstantInt::get(size_type, p.second),
+                                 p.first);
+    }
 
     // Add a basic block to the function. As before, it automatically
     // inserts
@@ -919,6 +951,8 @@ void LLVMVisitor::loads(const std::string &s)
 void LLVMVisitor::link_membuffer()
 {
     func = 0;
+    num_inputs = 0;
+    num_outputs = 0;
     try {
         jit = get_or_throw(llvm::orc::LLJITBuilder().create());
 
@@ -949,6 +983,14 @@ void LLVMVisitor::link_membuffer()
 #else
         func = (intptr_t)symbol.getValue();
 #endif
+        // Object code saved before the counts were added to it does not
+        // define them, leave them as zero in that case
+        if (auto addr = lookup_address(*jit, num_inputs_name)) {
+            num_inputs = static_cast<size_t>(*(const uint64_t *)addr);
+        }
+        if (auto addr = lookup_address(*jit, num_outputs_name)) {
+            num_outputs = static_cast<size_t>(*(const uint64_t *)addr);
+        }
     } catch (...) {
         membuffer.clear();
         jit.reset();

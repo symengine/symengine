@@ -31,9 +31,12 @@ protected:
     std::vector<fn> cse_intermediate_fns;
     fn result_;
     vec_basic symbols;
+    // symbols is cleared after a cse init, so keep the number of inputs
+    size_t num_inputs = 0;
 
     void reset()
     {
+        num_inputs = 0;
         results.clear();
         cse_intermediate_results.clear();
         cse_intermediate_fns_map.clear();
@@ -90,10 +93,21 @@ public:
                 cse_intermediate_fns_map.clear();
                 symbols.clear();
             }
+            num_inputs = inputs.size();
         } catch (...) {
             reset();
             throw;
         }
+    }
+
+    size_t get_num_inputs() const
+    {
+        return num_inputs;
+    }
+
+    size_t get_num_outputs() const
+    {
+        return results.size();
     }
 
     fn apply(const Basic &b)

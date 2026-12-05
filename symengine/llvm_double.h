@@ -39,6 +39,10 @@ protected:
     std::unique_ptr<llvm::orc::LLJIT> jit;
 
     intptr_t func = 0;
+    // Number of inputs and outputs of the compiled function, read from the
+    // object code by init and loads
+    size_t num_inputs = 0;
+    size_t num_outputs = 0;
 
     // Following are invalid after the init call.
     IRBuilder *builder;
@@ -60,6 +64,15 @@ public:
               const bool symbolic_cse = false, unsigned opt_level = 3);
     void init(const vec_basic &inputs, const vec_basic &outputs,
               const bool symbolic_cse = false, unsigned opt_level = 3);
+
+    size_t get_num_inputs() const
+    {
+        return num_inputs;
+    }
+    size_t get_num_outputs() const
+    {
+        return num_outputs;
+    }
 
     // Helper functions
     void set_double(double d);
