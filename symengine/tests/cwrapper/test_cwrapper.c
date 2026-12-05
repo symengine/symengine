@@ -2322,9 +2322,6 @@ void test_lambda_double()
         SYMENGINE_C_ASSERT(
             lambda_real_double_visitor_init(vis, args, exprs, perform_cse)
             == SYMENGINE_NO_EXCEPTION);
-        SYMENGINE_C_ASSERT(lambda_real_double_visitor_get_num_inputs(vis) == 3);
-        SYMENGINE_C_ASSERT(lambda_real_double_visitor_get_num_outputs(vis)
-                           == 2);
         lambda_real_double_visitor_call(vis, outs, inps);
         SYMENGINE_C_ASSERT(fabs(outs[0] - 43.5) < 1e-12);
         SYMENGINE_C_ASSERT(fabs(outs[1] - 45.0) < 1e-12);
@@ -2342,8 +2339,6 @@ void test_lambda_double()
         SYMENGINE_C_ASSERT(
             llvm_double_visitor_init(vis2, args, exprs, symbolic_cse, opt_level)
             == SYMENGINE_NO_EXCEPTION);
-        SYMENGINE_C_ASSERT(llvm_double_visitor_get_num_inputs(vis2) == 3);
-        SYMENGINE_C_ASSERT(llvm_double_visitor_get_num_outputs(vis2) == 2);
         llvm_double_visitor_call(vis2, outs, inps);
         SYMENGINE_C_ASSERT(fabs(outs[0] - 43.5) < 1e-12);
         SYMENGINE_C_ASSERT(fabs(outs[1] - 45.0) < 1e-12);
@@ -2411,9 +2406,6 @@ void test_lambda_double()
         SYMENGINE_C_ASSERT(
             lambda_real_double_visitor_init(vis, args, bad_exprs, perform_cse)
             != SYMENGINE_NO_EXCEPTION);
-        SYMENGINE_C_ASSERT(lambda_real_double_visitor_get_num_inputs(vis) == 0);
-        SYMENGINE_C_ASSERT(lambda_real_double_visitor_get_num_outputs(vis)
-                           == 0);
         outs_batch[0] = -1.0;
         lambda_real_double_visitor_call_batch(vis, outs_batch, inps_batch, 2);
         SYMENGINE_C_ASSERT(outs_batch[0] == -1.0);
@@ -2433,8 +2425,6 @@ void test_lambda_double()
             llvm_double_visitor_init(vis2, args, bad_exprs, perform_cse, 2)
             != SYMENGINE_NO_EXCEPTION);
         SYMENGINE_C_ASSERT(llvm_double_visitor_get_function(vis2) == NULL);
-        SYMENGINE_C_ASSERT(llvm_double_visitor_get_num_inputs(vis2) == 0);
-        SYMENGINE_C_ASSERT(llvm_double_visitor_get_num_outputs(vis2) == 0);
         outs_batch[0] = -1.0;
         llvm_double_visitor_call_batch(vis2, outs_batch, inps_batch, 2);
         SYMENGINE_C_ASSERT(outs_batch[0] == -1.0);

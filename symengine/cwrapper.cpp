@@ -2006,18 +2006,6 @@ lambda_real_double_visitor_init(CLambdaRealDoubleVisitor *self,
     CWRAPPER_END
 }
 
-size_t
-lambda_real_double_visitor_get_num_inputs(const CLambdaRealDoubleVisitor *self)
-{
-    return self->nin;
-}
-
-size_t
-lambda_real_double_visitor_get_num_outputs(const CLambdaRealDoubleVisitor *self)
-{
-    return self->nout;
-}
-
 void lambda_real_double_visitor_call(CLambdaRealDoubleVisitor *self,
                                      double *const outs,
                                      const double *const inps)
@@ -2063,16 +2051,6 @@ CWRAPPER_OUTPUT_TYPE llvm_double_visitor_init(CLLVMDoubleVisitor *self,
     self->nin = args->m.size();
     self->nout = exprs->m.size();
     CWRAPPER_END
-}
-
-size_t llvm_double_visitor_get_num_inputs(const CLLVMDoubleVisitor *self)
-{
-    return self->nin;
-}
-
-size_t llvm_double_visitor_get_num_outputs(const CLLVMDoubleVisitor *self)
-{
-    return self->nout;
 }
 
 void llvm_double_visitor_call(CLLVMDoubleVisitor *self, double *const outs,
@@ -2125,16 +2103,6 @@ CWRAPPER_OUTPUT_TYPE llvm_float_visitor_init(CLLVMFloatVisitor *self,
     CWRAPPER_END
 }
 
-size_t llvm_float_visitor_get_num_inputs(const CLLVMFloatVisitor *self)
-{
-    return self->nin;
-}
-
-size_t llvm_float_visitor_get_num_outputs(const CLLVMFloatVisitor *self)
-{
-    return self->nout;
-}
-
 void llvm_float_visitor_call(CLLVMFloatVisitor *self, float *const outs,
                              const float *const inps)
 {
@@ -2184,18 +2152,6 @@ CWRAPPER_OUTPUT_TYPE llvm_long_double_visitor_init(CLLVMLongDoubleVisitor *self,
     self->nin = args->m.size();
     self->nout = exprs->m.size();
     CWRAPPER_END
-}
-
-size_t
-llvm_long_double_visitor_get_num_inputs(const CLLVMLongDoubleVisitor *self)
-{
-    return self->nin;
-}
-
-size_t
-llvm_long_double_visitor_get_num_outputs(const CLLVMLongDoubleVisitor *self)
-{
-    return self->nout;
 }
 
 void llvm_long_double_visitor_call(CLLVMLongDoubleVisitor *self,
