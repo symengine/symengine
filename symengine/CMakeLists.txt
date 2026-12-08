@@ -64,7 +64,6 @@ set(SRC
     ntheory_funcs.cpp
     number.cpp
     numer_denom.cpp
-    parser/parser_old.cpp
     parser/parser.tab.cc
     parser/parser.cpp
     parser/tokenizer.cpp

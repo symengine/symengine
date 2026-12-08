@@ -51,7 +51,6 @@ using SymEngine::NegInf;
 using SymEngine::Number;
 using SymEngine::one;
 using SymEngine::parse;
-using SymEngine::parse_old;
 using SymEngine::ParseError;
 using SymEngine::Parser;
 using SymEngine::pi;
@@ -995,15 +994,6 @@ TEST_CASE("Parsing: errors", "[parser]")
 
     s = "And(x, y)";
     CHECK_THROWS_AS(parse(s), ParseError);
-}
-
-TEST_CASE("Parsing: parse_old handles truncate", "[parser]")
-{
-    RCP<const Basic> x = symbol("x");
-    auto res = parse_old("truncate(x)");
-
-    REQUIRE(is_a<SymEngine::Truncate>(*res));
-    REQUIRE(eq(*res, *truncate(x)));
 }
 
 TEST_CASE("Parsing: bison stack reallocation", "[parser]")
