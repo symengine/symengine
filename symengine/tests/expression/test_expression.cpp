@@ -141,9 +141,12 @@ TEST_CASE("Elementary functions of Expression", "[Expression]")
     static_assert(
         std::is_same<decltype(SymEngine::sqrt(y)), RCP<const Basic>>::value,
         "");
-    // and the RCP<const Basic> functions are not overloaded
-    std::function<RCP<const Basic>(const RCP<const Basic> &)> f
-        = SymEngine::sin;
+    // and the RCP<const Basic> overload is picked when converting to a
+    // function pointer. (Converting `SymEngine::sin` directly to a
+    // std::function is not supported, since with MSVC the friend
+    // overloads are visible to ordinary lookup.)
+    RCP<const Basic> (*fp)(const RCP<const Basic> &) = SymEngine::sin;
+    std::function<RCP<const Basic>(const RCP<const Basic> &)> f = fp;
     REQUIRE(eq(*f(y), *sin(y)));
 
     REQUIRE(sqrt(x) == SymEngine::sqrt(b));
