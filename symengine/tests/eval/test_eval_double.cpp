@@ -8,12 +8,14 @@
 #include <symengine/eval_mpc.h>
 #include <symengine/symengine_exception.h>
 #include <symengine/subs.h>
+#include <symengine/matrix.h>
 
 using SymEngine::acos;
 using SymEngine::acosh;
 using SymEngine::acot;
 using SymEngine::acoth;
 using SymEngine::acsc;
+using SymEngine::add;
 using SymEngine::asec;
 using SymEngine::asin;
 using SymEngine::asinh;
@@ -25,12 +27,15 @@ using SymEngine::boolTrue;
 using SymEngine::Catalan;
 using SymEngine::Complex;
 using SymEngine::complex_double;
+using SymEngine::conjugate;
 using SymEngine::constant;
 using SymEngine::cos;
 using SymEngine::cosh;
 using SymEngine::cot;
 using SymEngine::coth;
 using SymEngine::csc;
+using SymEngine::DenseMatrix;
+using SymEngine::div;
 using SymEngine::E;
 using SymEngine::erf;
 using SymEngine::erfc;
@@ -44,6 +49,7 @@ using SymEngine::log;
 using SymEngine::loggamma;
 using SymEngine::max;
 using SymEngine::min;
+using SymEngine::mul;
 using SymEngine::NotImplementedError;
 using SymEngine::one;
 using SymEngine::pi;
@@ -274,6 +280,49 @@ TEST_CASE("eval_double with symbols", "[eval_double]")
     CHECK(std::abs(c - std::complex<double>(0.0, 1.0)) < 1e-12);
     CHECK_THROWS_AS(SymEngine::eval_complex_double(*symbol("z"), mpp),
                     SymEngineException);
+}
+
+TEST_CASE("eval_double and eval_complex_double: Conjugate", "[eval_double]")
+{
+    RCP<const Basic> x = symbol("x");
+    RCP<const Basic> real_expr
+        = conjugate(pow(integer(2), div(one, integer(3))));
+    double expected_real = std::cbrt(2.0);
+    CHECK(std::abs(eval_double(*real_expr) - expected_real) < 1e-12);
+    CHECK(std::abs(SymEngine::eval_double_single_dispatch(*real_expr)
+                   - expected_real)
+          < 1e-12);
+    CHECK(std::abs(SymEngine::eval_double_visitor_pattern(*real_expr)
+                   - expected_real)
+          < 1e-12);
+
+    RCP<const Basic> sym_conj = conjugate(sin(x));
+    CHECK(std::abs(eval_double(*sym_conj, {{x, 1.2}}) - std::sin(1.2)) < 1e-12);
+
+    RCP<const Basic> c_expr
+        = conjugate(pow(Complex::from_two_nums(*integer(1), *integer(2)),
+                        div(one, integer(2))));
+    std::complex<double> c_val = SymEngine::eval_complex_double(*c_expr);
+    std::complex<double> expected_c
+        = std::conj(std::sqrt(std::complex<double>(1.0, 2.0)));
+    CHECK(std::abs(c_val - expected_c) < 1e-12);
+
+    DenseMatrix A(
+        2, 2,
+        {add(mul(complex_double(std::complex<double>(0.0, 1.0)),
+                 sin(mul(real_double(2.0), x))),
+             cos(mul(complex_double(std::complex<double>(0.8, 1.6)), x))),
+         zero, zero,
+         add(complex_double(std::complex<double>(0.0, 1.0)),
+             cos(mul(complex_double(std::complex<double>(0.2, -5.6)), x)))});
+    DenseMatrix conjA(2, 2);
+    A.conjugate_transpose(conjA);
+    double xval = 1.5;
+    std::complex<double> tr_val
+        = SymEngine::eval_complex_double(*conjA.trace(), {{x, xval}});
+    std::complex<double> expected_tr
+        = std::conj(SymEngine::eval_complex_double(*A.trace(), {{x, xval}}));
+    CHECK(std::abs(tr_val - expected_tr) < 1e-12);
 }
 
 TEST_CASE("eval_double: Rational is correctly rounded", "[eval_double]")
