@@ -11,8 +11,20 @@
 namespace SymEngine
 {
 
+// Evaluates the principal branch of log(Gamma(z)) using the Lanczos
+// approximation with g = 7, N = 9 coefficients from:
+//   - C. Lanczos, "A Precision Approximation of the Gamma Function",
+//     J. SIAM Numer. Anal. Ser. B, Vol. 1 (1964), pp. 86-96.
+//   - P. Godfrey, "A note on the computation of the convergent Lanczos
+//     complex Gamma approximation" (2001).
+// For Re(z) < 0.5, applies the recurrence loggamma(z) = loggamma(z + 1) -
+// log(z) near z = 0, and Euler's reflection formula loggamma(z) = log(pi) -
+// log(sin(pi * z)) - loggamma(1 - z) (NIST DLMF 5.5.3) rewritten with
+// exp(-2*pi*|Im(z)|) to avoid overflow and preserve branch cuts.
 std::complex<double> complex_loggamma(std::complex<double> z)
 {
+    // Paul Godfrey's Lanczos coefficients (g = 7, N = 9) with sqrt(2*pi) factor
+    // handled in the 0.5 * log(2 * pi) term below.
     static const double coeffs[9] = {
         0.99999999999980993,  676.5203681218851,     -1259.1392167224028,
         771.32342877765313,   -176.61502916214059,   12.507343278686905,
