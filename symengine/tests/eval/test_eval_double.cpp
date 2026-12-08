@@ -285,7 +285,8 @@ TEST_CASE("eval_double with symbols", "[eval_double]")
 TEST_CASE("eval_double and eval_complex_double: Conjugate", "[eval_double]")
 {
     RCP<const Basic> x = symbol("x");
-    RCP<const Basic> real_expr = conjugate(pow(integer(2), div(one, integer(3))));
+    RCP<const Basic> real_expr
+        = conjugate(pow(integer(2), div(one, integer(3))));
     double expected_real = std::cbrt(2.0);
     CHECK(std::abs(eval_double(*real_expr) - expected_real) < 1e-12);
     CHECK(std::abs(SymEngine::eval_double_single_dispatch(*real_expr)
@@ -296,11 +297,11 @@ TEST_CASE("eval_double and eval_complex_double: Conjugate", "[eval_double]")
           < 1e-12);
 
     RCP<const Basic> sym_conj = conjugate(sin(x));
-    CHECK(std::abs(eval_double(*sym_conj, {{x, 1.2}}) - std::sin(1.2))
-          < 1e-12);
+    CHECK(std::abs(eval_double(*sym_conj, {{x, 1.2}}) - std::sin(1.2)) < 1e-12);
 
-    RCP<const Basic> c_expr = conjugate(pow(
-        Complex::from_two_nums(*integer(1), *integer(2)), div(one, integer(2))));
+    RCP<const Basic> c_expr
+        = conjugate(pow(Complex::from_two_nums(*integer(1), *integer(2)),
+                        div(one, integer(2))));
     std::complex<double> c_val = SymEngine::eval_complex_double(*c_expr);
     std::complex<double> expected_c
         = std::conj(std::sqrt(std::complex<double>(1.0, 2.0)));

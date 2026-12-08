@@ -667,9 +667,8 @@ public:
     void bvisit(const Conjugate &x)
     {
         fn tmp = apply(*(x.get_arg()));
-        result_ = [=](const std::complex<double> *x) {
-            return std::conj(tmp(x));
-        };
+        result_
+            = [=](const std::complex<double> *x) { return std::conj(tmp(x)); };
     };
 #ifdef HAVE_SYMENGINE_MPC
     void bvisit(const ComplexMPC &x)
