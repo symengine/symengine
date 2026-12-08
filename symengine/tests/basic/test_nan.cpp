@@ -171,4 +171,6 @@ TEST_CASE("Evaluate Class of NaN", "[NaN]")
     REQUIRE(eq(*n1, *Nan));
     n1 = erfc(a);
     REQUIRE(eq(*n1, *Nan));
+    n1 = loggamma(a);
+    REQUIRE(eq(*n1, *Nan));
 }

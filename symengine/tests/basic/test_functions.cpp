@@ -1,5 +1,7 @@
 #include "catch.hpp"
 #include <chrono>
+#include <cmath>
+#include <limits>
 
 #include <symengine/add.h>
 #include <symengine/pow.h>
@@ -3416,6 +3418,80 @@ TEST_CASE("LogGamma: functions", "[functions]")
     REQUIRE(not(r4->is_canonical(one)));
     REQUIRE(not(r4->is_canonical(integer(2))));
     REQUIRE(not(r4->is_canonical(integer(3))));
+    REQUIRE(not(r4->is_canonical(real_double(2.5))));
+    REQUIRE(not(r4->is_canonical(complex_double(1.0, 2.0))));
+
+    r1 = loggamma(real_double(23.0));
+    REQUIRE(is_a<RealDouble>(*r1));
+    REQUIRE(std::abs(down_cast<const RealDouble &>(*r1).i - 48.47118135183523)
+            < 1e-12);
+
+    r1 = loggamma(real_double(0.5));
+    REQUIRE(is_a<RealDouble>(*r1));
+    REQUIRE(std::abs(down_cast<const RealDouble &>(*r1).i - 0.5723649429247001)
+            < 1e-12);
+
+    r1 = loggamma(real_double(-0.5));
+    REQUIRE(is_a<ComplexDouble>(*r1));
+    REQUIRE(std::abs(down_cast<const ComplexDouble &>(*r1).i.real()
+                     - 1.2655121234846454)
+            < 1e-12);
+    REQUIRE(std::abs(down_cast<const ComplexDouble &>(*r1).i.imag()
+                     + 3.141592653589793)
+            < 1e-12);
+
+    r1 = loggamma(real_double(-1.5));
+    REQUIRE(is_a<ComplexDouble>(*r1));
+    REQUIRE(std::abs(down_cast<const ComplexDouble &>(*r1).i.real()
+                     - 0.860047015376481)
+            < 1e-12);
+    REQUIRE(std::abs(down_cast<const ComplexDouble &>(*r1).i.imag()
+                     + 6.283185307179586)
+            < 1e-12);
+
+    r1 = loggamma(real_double(0.0));
+    REQUIRE(is_a<RealDouble>(*r1));
+    REQUIRE(std::isinf(down_cast<const RealDouble &>(*r1).i));
+    REQUIRE(down_cast<const RealDouble &>(*r1).i > 0.0);
+
+    r1 = loggamma(real_double(-1.0));
+    REQUIRE(is_a<RealDouble>(*r1));
+    REQUIRE(std::isinf(down_cast<const RealDouble &>(*r1).i));
+    REQUIRE(down_cast<const RealDouble &>(*r1).i > 0.0);
+
+    r1 = loggamma(real_double(std::numeric_limits<double>::quiet_NaN()));
+    REQUIRE(is_a<RealDouble>(*r1));
+    REQUIRE(std::isnan(down_cast<const RealDouble &>(*r1).i));
+
+    r1 = loggamma(complex_double(1.0, 2.0));
+    REQUIRE(is_a<ComplexDouble>(*r1));
+    REQUIRE(std::abs(down_cast<const ComplexDouble &>(*r1).i.real()
+                     + 1.876078786430929)
+            < 1e-12);
+    REQUIRE(std::abs(down_cast<const ComplexDouble &>(*r1).i.imag()
+                     - 0.1296463163097883)
+            < 1e-12);
+
+    r1 = loggamma(complex_double(-5.2, 0.01));
+    REQUIRE(is_a<ComplexDouble>(*r1));
+    REQUIRE(std::abs(down_cast<const ComplexDouble &>(*r1).i
+                     - std::complex<double>(-3.4575933122541328,
+                                            -18.788939297250535))
+            < 1e-12);
+
+    r1 = loggamma(complex_double(-5.2, -0.01));
+    REQUIRE(is_a<ComplexDouble>(*r1));
+    REQUIRE(std::abs(
+                down_cast<const ComplexDouble &>(*r1).i
+                - std::complex<double>(-3.4575933122541328, 18.788939297250535))
+            < 1e-12);
+
+    r1 = loggamma(complex_double(1e-12, 1e-12));
+    REQUIRE(is_a<ComplexDouble>(*r1));
+    REQUIRE(std::abs(
+                down_cast<const ComplexDouble &>(*r1).i
+                - std::complex<double>(27.284447525647998, -0.7853981633980255))
+            < 1e-12);
 }
 
 TEST_CASE("Lowergamma: functions", "[functions]")

@@ -230,3 +230,68 @@ TEST_CASE("evalf: complex_mpc", "[evalf]")
     REQUIRE(!(down_cast<const ComplexMPC &>(*r1)).is_zero());
 }
 #endif // HAVE_SYMENGINE_MPC
+
+TEST_CASE("evalf: loggamma", "[evalf]")
+{
+    RCP<const Basic> r1, r2;
+
+    r1 = loggamma(integer(23));
+    r2 = evalf(*r1, 53, EvalfDomain::Symbolic);
+    REQUIRE(r2->get_type_code() == SymEngine::SYMENGINE_REAL_DOUBLE);
+    REQUIRE(std::abs(down_cast<const RealDouble &>(*r2).as_double()
+                     - 48.47118135183523)
+            < 1e-12);
+
+    r1 = loggamma(div(integer(-1), integer(2)));
+    r2 = evalf(*r1, 53, EvalfDomain::Symbolic);
+    REQUIRE(r2->get_type_code() == SymEngine::SYMENGINE_COMPLEX_DOUBLE);
+    REQUIRE(
+        std::abs(down_cast<const ComplexDouble &>(*r2).as_complex_double()
+                 - std::complex<double>(1.2655121234846454, -3.141592653589793))
+        < 1e-12);
+
+    r1 = loggamma(I);
+    r2 = evalf(*r1, 53, EvalfDomain::Symbolic);
+    REQUIRE(r2->get_type_code() == SymEngine::SYMENGINE_COMPLEX_DOUBLE);
+    REQUIRE(std::abs(down_cast<const ComplexDouble &>(*r2).as_complex_double()
+                     - std::complex<double>(-0.6509231993018563,
+                                            -1.8724366472624298))
+            < 1e-12);
+
+    r1 = add(symbol("x"), loggamma(integer(23)));
+    r2 = evalf(*r1, 53, EvalfDomain::Symbolic);
+    r2 = sub(r2, symbol("x"));
+    REQUIRE(r2->get_type_code() == SymEngine::SYMENGINE_REAL_DOUBLE);
+    REQUIRE(std::abs(down_cast<const RealDouble &>(*r2).as_double()
+                     - 48.47118135183523)
+            < 1e-12);
+
+    r1 = loggamma(add(integer(1), mul(integer(2), I)));
+    r2 = evalf(*r1, 53, EvalfDomain::Complex);
+    REQUIRE(r2->get_type_code() == SymEngine::SYMENGINE_COMPLEX_DOUBLE);
+    REQUIRE(
+        std::abs(down_cast<const ComplexDouble &>(*r2).as_complex_double()
+                 - std::complex<double>(-1.876078786430929, 0.1296463163097883))
+        < 1e-12);
+
+#ifdef HAVE_SYMENGINE_MPFR
+    r1 = loggamma(integer(23));
+    r2 = evalf(*r1, 100, EvalfDomain::Symbolic);
+    REQUIRE(r2->get_type_code() == SymEngine::SYMENGINE_REAL_MPFR);
+    const RealMPFR &r2_mpfr = down_cast<const RealMPFR &>(*r2);
+    REQUIRE(std::abs(mpfr_get_d(r2_mpfr.as_mpfr().get_mpfr_t(), MPFR_RNDN)
+                     - 48.471181351835224)
+            < 1e-12);
+
+#ifdef HAVE_SYMENGINE_MPC
+    r1 = loggamma(div(integer(-1), integer(2)));
+    r2 = evalf(*r1, 100, EvalfDomain::Symbolic);
+    REQUIRE(static_cast<SymEngine::TypeID>(r2->get_type_code())
+            == SymEngine::SYMENGINE_COMPLEX_MPC);
+#else
+    r1 = loggamma(div(integer(-1), integer(2)));
+    REQUIRE_THROWS_AS(evalf(*r1, 100, EvalfDomain::Symbolic),
+                      SymEngineException);
+#endif // HAVE_SYMENGINE_MPC
+#endif // HAVE_SYMENGINE_MPFR
+}

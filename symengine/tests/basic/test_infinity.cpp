@@ -463,4 +463,13 @@ TEST_CASE("Evaluate Class of Infinity", "[Infinity]")
 
     r1 = gamma(NegInf);
     REQUIRE(eq(*r1, *ComplexInf));
+
+    r1 = loggamma(Inf);
+    REQUIRE(eq(*r1, *Inf));
+
+    r1 = loggamma(NegInf);
+    REQUIRE(eq(*r1, *ComplexInf));
+
+    r1 = loggamma(ComplexInf);
+    REQUIRE(eq(*r1, *ComplexInf));
 }

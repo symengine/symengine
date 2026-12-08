@@ -458,6 +458,11 @@ public:
         result_ = std::complex<double>(real, imag);
     }
 #endif
+
+    void bvisit(const LogGamma &x)
+    {
+        result_ = complex_loggamma(apply(*(x.get_args()[0])));
+    };
 };
 
 /*
