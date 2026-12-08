@@ -39,6 +39,7 @@ using SymEngine::boolTrue;
 using SymEngine::Catalan;
 using SymEngine::ceiling;
 using SymEngine::complex_double;
+using SymEngine::conjugate;
 using SymEngine::cos;
 using SymEngine::cosh;
 using SymEngine::cot;
@@ -296,6 +297,19 @@ TEST_CASE("Evaluate to std::complex<double>", "[lambda_complex_double]")
 
     // Undefined symbols raise an exception
     CHECK_THROWS_AS(v.init({x}, *r), SymEngineException);
+
+    v.init({x, y}, *add(conjugate(x), conjugate(sin(y))));
+    d = v.call(
+        {std::complex<double>(1.5, 2.0), std::complex<double>(0.5, -1.0)});
+    std::complex<double> expected
+        = std::conj(std::complex<double>(1.5, 2.0))
+          + std::conj(std::sin(std::complex<double>(0.5, -1.0)));
+    REQUIRE(::fabs(d.real() - expected.real()) < 1e-12);
+    REQUIRE(::fabs(d.imag() - expected.imag()) < 1e-12);
+
+    LambdaRealDoubleVisitor vr;
+    vr.init({x}, *conjugate(sin(x)));
+    REQUIRE(::fabs(vr.call({1.2}) - std::sin(1.2)) < 1e-12);
 }
 
 TEST_CASE("Evaluate functions", "[lambda_gamma]")

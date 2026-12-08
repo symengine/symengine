@@ -309,6 +309,11 @@ public:
         result_ = std::atan2(num, den);
     };
 
+    void bvisit(const Conjugate &x)
+    {
+        result_ = apply(*(x.get_arg()));
+    };
+
     void bvisit(const Gamma &x)
     {
         double tmp = apply(*(x.get_args()[0]));
@@ -458,6 +463,11 @@ public:
         result_ = std::complex<double>(real, imag);
     }
 #endif
+
+    void bvisit(const Conjugate &x)
+    {
+        result_ = std::conj(apply(*(x.get_arg())));
+    };
 };
 
 /*
@@ -714,6 +724,10 @@ static inline std::vector<fn> init_eval_double()
         double tmp = eval_double_single_dispatch(
             *(down_cast<const Abs &>(x)).get_arg());
         return std::abs(tmp);
+    };
+    table[SYMENGINE_CONJUGATE] = [](const Basic &x) {
+        return eval_double_single_dispatch(
+            *(down_cast<const Conjugate &>(x)).get_arg());
     };
     table[SYMENGINE_MAX] = [](const Basic &x) {
         double result;

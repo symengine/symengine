@@ -381,6 +381,12 @@ public:
         result_ = [=](const double *x) { return std::atan2(num(x), den(x)); };
     };
 
+    void bvisit(const Conjugate &x)
+    {
+        fn tmp = apply(*(x.get_arg()));
+        result_ = [=](const double *x) { return tmp(x); };
+    };
+
     void bvisit(const Gamma &x)
     {
         fn tmp = apply(*(x.get_args()[0]));
@@ -656,6 +662,14 @@ public:
     {
         std::complex<double> tmp = x.i;
         result_ = [=](const std::complex<double> *x) { return tmp; };
+    };
+
+    void bvisit(const Conjugate &x)
+    {
+        fn tmp = apply(*(x.get_arg()));
+        result_ = [=](const std::complex<double> *x) {
+            return std::conj(tmp(x));
+        };
     };
 #ifdef HAVE_SYMENGINE_MPC
     void bvisit(const ComplexMPC &x)
