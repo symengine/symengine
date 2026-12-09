@@ -284,16 +284,13 @@ void RefineVisitor::bvisit(const Mul &x)
             const auto &d = m.get_dict();
             for (auto it = d.begin(); it != d.end(); ++it) {
                 if (is_a<Integer>(*(it->second))
-                    && is_true(is_odd(*(it->second)))
+                    && down_cast<const Integer &>(*(it->second))
+                                   .as_integer_class()
+                               % 2
+                           != 0
                     && is_a<Add>(*(it->first))) {
                     RCP<const Basic> exp = it->second;
-                    const Add &a = down_cast<const Add &>(*(it->first));
-                    umap_basic_num neg_dict;
-                    for (const auto &p : a.get_dict()) {
-                        neg_dict[p.first] = mulnum(minus_one, p.second);
-                    }
-                    RCP<const Basic> neg_key = Add::from_dict(
-                        mulnum(minus_one, a.get_coef()), std::move(neg_dict));
+                    RCP<const Basic> neg_key = expand(neg(it->first), false);
                     map_basic_basic new_d = d;
                     new_d.erase(it->first);
                     new_d[neg_key] = exp;
