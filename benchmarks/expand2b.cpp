@@ -1,24 +1,15 @@
 #include <iostream>
 #include <chrono>
 
-#include <symengine/basic.h>
-#include <symengine/add.h>
-#include <symengine/symbol.h>
-#include <symengine/dict.h>
-#include <symengine/integer.h>
-#include <symengine/mul.h>
-#include <symengine/pow.h>
+#include <symengine/expression.h>
 #include <symengine/rings.h>
 #include <symengine/monomials.h>
 
-using SymEngine::Basic;
 using SymEngine::expr2poly;
-using SymEngine::Integer;
+using SymEngine::Expression;
 using SymEngine::integer;
 using SymEngine::poly_mul;
 using SymEngine::print_stack_on_segfault;
-using SymEngine::RCP;
-using SymEngine::Symbol;
 using SymEngine::symbol;
 using SymEngine::umap_basic_num;
 using SymEngine::umap_vec_mpz;
@@ -26,17 +17,16 @@ using SymEngine::umap_vec_mpz;
 int main(int argc, char *argv[])
 {
     print_stack_on_segfault();
-    RCP<const Basic> x = symbol("x");
-    RCP<const Basic> y = symbol("y");
-    RCP<const Basic> z = symbol("z");
-    RCP<const Basic> w = symbol("w");
-    RCP<const Basic> i15 = integer(15);
+    Expression x = symbol("x");
+    Expression y = symbol("y");
+    Expression z = symbol("z");
+    Expression w = symbol("w");
 
-    RCP<const Basic> e, f1, f2, r;
+    Expression e, f1, f2;
 
-    e = pow(add(add(add(x, y), z), w), i15);
+    e = pow(x + y + z + w, 15);
     f1 = expand(e);
-    f2 = expand(add(e, w));
+    f2 = expand(e + w);
 
     umap_basic_num syms;
     insert(syms, x, integer(0));
@@ -55,10 +45,10 @@ int main(int argc, char *argv[])
     std::cout << "poly_mul stop" << std::endl;
 
     /*
-    std::cout << *e << std::endl;
-    std::cout << *f1 << std::endl;
+    std::cout << e << std::endl;
+    std::cout << f1 << std::endl;
     std::cout << P1 << std::endl;
-    std::cout << *f2 << std::endl;
+    std::cout << f2 << std::endl;
     std::cout << P2 << std::endl;
     std::cout << "RESULT:" << std::endl;
     std::cout << C << std::endl;

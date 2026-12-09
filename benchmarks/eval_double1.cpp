@@ -1,41 +1,21 @@
 #include <iostream>
 #include <chrono>
 
-#include <symengine/basic.h>
-#include <symengine/add.h>
-#include <symengine/symbol.h>
-#include <symengine/dict.h>
-#include <symengine/integer.h>
-#include <symengine/mul.h>
-#include <symengine/pow.h>
+#include <symengine/expression.h>
 #include <symengine/functions.h>
-#include <symengine/eval_double.h>
 
-using SymEngine::Add;
-using SymEngine::Basic;
-using SymEngine::eval_double;
-using SymEngine::Integer;
-using SymEngine::integer;
-using SymEngine::Mul;
-using SymEngine::multinomial_coefficients;
-using SymEngine::Pow;
-using SymEngine::RCP;
-using SymEngine::rcp_dynamic_cast;
+using SymEngine::Expression;
 using SymEngine::sin;
-using SymEngine::Symbol;
-using SymEngine::umap_basic_num;
 
 int main(int argc, char *argv[])
 {
     SymEngine::print_stack_on_segfault();
 
-    RCP<const Basic> e = sin(integer(1));
+    Expression e = sin(Expression(1));
     double r, r_exact;
 
     for (int i = 0; i < 10000; i++)
-        e = pow(add(mul(add(e, pow(integer(2), integer(-3))), integer(3)),
-                    integer(1)),
-                div(integer(2), integer(3)));
+        e = pow((e + pow(Expression(2), -3)) * 3 + 1, Expression(2) / 3);
 
     //  Too long:
     //  std::cout << "Evaluating: " << *e << std::endl;
@@ -43,7 +23,7 @@ int main(int argc, char *argv[])
     auto t1 = std::chrono::high_resolution_clock::now();
     int num = 500;
     for (int i = 0; i < num; i++)
-        r = eval_double(*e);
+        r = double(e);
     auto t2 = std::chrono::high_resolution_clock::now();
     std::cout << std::chrono::duration<double>(t2 - t1).count() * 1000 / num
               << "ms" << std::endl;

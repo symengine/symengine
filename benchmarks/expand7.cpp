@@ -1,22 +1,10 @@
 #include <iostream>
 #include <chrono>
 
-#include <symengine/basic.h>
-#include <symengine/add.h>
-#include <symengine/symbol.h>
-#include <symengine/mul.h>
-#include <symengine/pow.h>
-#include <symengine/integer.h>
-#include "symengine/constants.h"
+#include <symengine/expression.h>
 
-using SymEngine::Basic;
-using SymEngine::integer;
-using SymEngine::map_basic_basic;
-using SymEngine::one;
-using SymEngine::RCP;
-using SymEngine::sqrt;
+using SymEngine::Expression;
 using SymEngine::symbol;
-using SymEngine::zero;
 
 int main(int argc, char *argv[])
 {
@@ -28,10 +16,9 @@ int main(int argc, char *argv[])
         N = 20;
     }
 
-    RCP<const Basic> x = symbol("x"), y = symbol("y"), e, f;
-    e = pow(add(one, add(mul(sqrt(integer(3)), x), mul(sqrt(integer(5)), y))),
-            integer(N));
-    f = mul(e, add(e, sqrt(integer(7))));
+    Expression x = symbol("x"), y = symbol("y"), e, f;
+    e = pow(1 + (sqrt(Expression(3)) * x + sqrt(Expression(5)) * y), N);
+    f = e * (e + sqrt(Expression(7)));
     auto t1 = std::chrono::high_resolution_clock::now();
     f = expand(f);
     auto t2 = std::chrono::high_resolution_clock::now();
@@ -39,7 +26,7 @@ int main(int argc, char *argv[])
     std::cout << std::chrono::duration_cast<std::chrono::milliseconds>(t2 - t1)
                      .count()
               << "ms" << std::endl;
-    // std::cout << f->__str__() << std::endl;
+    // std::cout << f << std::endl;
 
     return 0;
 }

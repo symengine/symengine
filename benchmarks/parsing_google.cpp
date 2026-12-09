@@ -1,14 +1,14 @@
 #include <benchmark/benchmark.h>
 #include <symengine/parser.h>
 #include <symengine/parser/parser.h>
+#include <symengine/expression.h>
 
-using SymEngine::Basic;
+using SymEngine::Expression;
 using SymEngine::parse;
-using SymEngine::RCP;
 
 static void parse_0(benchmark::State &state)
 {
-    RCP<const Basic> a;
+    Expression a;
     for (auto _ : state) {
         a = parse("0");
         benchmark::DoNotOptimize(a);
@@ -18,7 +18,7 @@ static void parse_0(benchmark::State &state)
 static void parse_double(benchmark::State &state)
 {
     std::string text = "-.123e-11";
-    RCP<const Basic> a;
+    Expression a;
     for (auto _ : state) {
         a = parse(text);
         benchmark::DoNotOptimize(a);
@@ -31,7 +31,7 @@ static void parse_many_doubles(benchmark::State &state)
     for (int i = 0; i < state.range(0); i++) {
         text.append("+24.45645 - 0.9834e-2 - 23.243 + 0.058263e-11");
     }
-    RCP<const Basic> a;
+    Expression a;
     for (auto _ : state) {
         a = parse(text);
         benchmark::DoNotOptimize(a);
@@ -45,7 +45,7 @@ static void parse_many_doubles_implicit_mul(benchmark::State &state)
     for (int i = 0; i < state.range(0); i++) {
         text.append("+24.45645x - 0.9834e-2y - 23.243z + 0.058263e-11w");
     }
-    RCP<const Basic> a;
+    Expression a;
     for (auto _ : state) {
         a = parse(text);
         benchmark::DoNotOptimize(a);
@@ -60,7 +60,7 @@ static void parse_long_expr1(benchmark::State &state)
     for (int i = 0; i < state.range(0); i++) {
         text.append(t0);
     }
-    RCP<const Basic> a;
+    Expression a;
     for (auto _ : state) {
         a = parse(text);
         benchmark::DoNotOptimize(a);
@@ -75,7 +75,7 @@ static void parse_long_expr2(benchmark::State &state)
     for (int i = 0; i < state.range(0); i++) {
         text.append(t0);
     }
-    RCP<const Basic> a;
+    Expression a;
     for (auto _ : state) {
         a = parse(text);
         benchmark::DoNotOptimize(a);

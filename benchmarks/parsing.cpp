@@ -2,17 +2,17 @@
 #include <chrono>
 #include <symengine/parser.h>
 #include <symengine/parser/parser.h>
+#include <symengine/expression.h>
 
-using SymEngine::Basic;
+using SymEngine::Expression;
 using SymEngine::parse;
 using SymEngine::print_stack_on_segfault;
-using SymEngine::RCP;
 
 int main(int argc, char *argv[])
 {
     SymEngine::print_stack_on_segfault();
 
-    RCP<const Basic> a;
+    Expression a;
     int N;
 
     std::cout << "First call (initialization)" << std::endl;
@@ -20,7 +20,7 @@ int main(int argc, char *argv[])
     auto t1 = std::chrono::high_resolution_clock::now();
     a = parse("0");
     auto t2 = std::chrono::high_resolution_clock::now();
-    std::cout << "parse('0') = " << *a << ": "
+    std::cout << "parse('0') = " << a << ": "
               << std::chrono::duration_cast<std::chrono::microseconds>(t2 - t1)
                      .count()
               << "us" << std::endl;
@@ -56,7 +56,7 @@ int main(int argc, char *argv[])
     std::cout << std::chrono::duration_cast<std::chrono::milliseconds>(t2 - t1)
                      .count()
               << "ms" << std::endl;
-    std::cout << *a << std::endl;
+    std::cout << a << std::endl;
 
     /* ------------------------------------------------- */
 
