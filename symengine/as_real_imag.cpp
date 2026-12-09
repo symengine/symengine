@@ -260,6 +260,11 @@ public:
         *imag_ = zero;
     }
 
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        apply(*x.get_arg());
+    }
+
     void bvisit(const Function &x)
     {
         throw SymEngineException(

@@ -28,12 +28,14 @@
 #endif // HAVE_SYMENGINE_MPC
 #include <symengine/symengine_exception.h>
 
+using SymEngine::Add;
 using SymEngine::Basic;
 using SymEngine::Complex;
 using SymEngine::complex_double;
 using SymEngine::ComplexDouble;
 using SymEngine::constant;
 using SymEngine::FunctionWrapper;
+using SymEngine::is_a;
 using SymEngine::NotImplementedError;
 using SymEngine::Number;
 using SymEngine::real_double;
@@ -67,6 +69,7 @@ using SymEngine::E;
 using SymEngine::erf;
 using SymEngine::EulerGamma;
 using SymEngine::EvalfDomain;
+using SymEngine::gamma;
 using SymEngine::I;
 using SymEngine::integer;
 using SymEngine::integer_class;
@@ -92,6 +95,7 @@ using SymEngine::symbol;
 using SymEngine::Symbol;
 using SymEngine::tan;
 using SymEngine::tanh;
+using SymEngine::unevaluated_expr;
 using SymEngine::vec_basic;
 using SymEngine::zero;
 using SymEngine::zeta;
@@ -122,6 +126,24 @@ TEST_CASE("evalf: symbols", "[evalf]")
     d1 = fabs(d1 - d2);
     d2 = 0.000001;
     REQUIRE(d1 < d2);
+}
+
+TEST_CASE("evalf: unevaluated_expr", "[evalf]")
+{
+    RCP<const Basic> x = symbol("x");
+    // gamma(UnevaluatedExpr(5)) + x -> 24.0 + x
+    RCP<const Basic> r1 = add(gamma(unevaluated_expr(integer(5))), x);
+    RCP<const Basic> r2 = evalf(*r1, 53, EvalfDomain::Symbolic);
+    RCP<const Basic> r3 = sub(r2, x);
+    REQUIRE(is_a<RealDouble>(*r3));
+    REQUIRE(std::fabs(down_cast<const RealDouble &>(*r3).as_double() - 24.0)
+            < 1e-12);
+
+    // The wrapper is dropped around non-numeric arguments as well
+    r1 = unevaluated_expr(add(x, pi));
+    r2 = evalf(*r1, 53, EvalfDomain::Symbolic);
+    REQUIRE(is_a<Add>(*r2));
+    REQUIRE(is_a<RealDouble>(*sub(r2, x)));
 }
 
 class UnevaluableFunction : public FunctionWrapper

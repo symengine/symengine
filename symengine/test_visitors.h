@@ -15,6 +15,10 @@ private:
     void error();
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     ZeroVisitor(const Assumptions *assumptions) : assumptions_(assumptions) {}
 
     void bvisit(const Basic &x);
@@ -41,6 +45,10 @@ private:
     void error();
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     PositiveVisitor(const Assumptions *assumptions)
         : assumptions_(assumptions){};
     void bvisit(const Symbol &x);
@@ -64,6 +72,10 @@ private:
     void error();
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     NonPositiveVisitor(const Assumptions *assumptions)
         : assumptions_(assumptions){};
     void bvisit(const Symbol &x);
@@ -86,6 +98,10 @@ private:
     void error();
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     NegativeVisitor(const Assumptions *assumptions)
         : assumptions_(assumptions){};
     void bvisit(const Basic &x);
@@ -108,6 +124,10 @@ private:
     void error();
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     NonNegativeVisitor(const Assumptions *assumptions)
         : assumptions_(assumptions){};
     void bvisit(const Basic &x);
@@ -128,6 +148,10 @@ private:
     const Assumptions *assumptions_;
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     IntegerVisitor(const Assumptions *assumptions)
         : assumptions_(assumptions){};
     void bvisit(const Basic &x)
@@ -179,6 +203,10 @@ private:
     void check_power(const RCP<const Basic> &base, const RCP<const Basic> &exp);
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     RealVisitor(const Assumptions *assumptions) : assumptions_(assumptions){};
     void bvisit(const Basic &x)
     {
@@ -217,6 +245,10 @@ private:
     void complex_arg_not_pm(const OneArgFunction &x, bool one);
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     ComplexVisitor(const Assumptions *assumptions)
         : assumptions_(assumptions){};
     void bvisit(const Basic &x)
@@ -368,6 +400,10 @@ private:
     bool neither_ = false; // Neither rational or irrational (i.e. not real)
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     RationalVisitor(bool rational) : rational_{rational} {}
     void bvisit(const Basic &x)
     {
@@ -416,6 +452,10 @@ private:
     void error();
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     FiniteVisitor(const Assumptions *assumptions) : assumptions_(assumptions){};
 
     void bvisit(const Basic &x);
@@ -441,6 +481,10 @@ private:
     void error();
 
 public:
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        x.get_arg()->accept(*this);
+    }
     AlgebraicVisitor(const Assumptions *assumptions) : assumptions_(assumptions)
     {
     }

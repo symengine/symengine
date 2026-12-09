@@ -290,3 +290,12 @@ TEST_CASE("RealImag: Absolute Value Function", "[as_real_imag]")
     REQUIRE(eq(*re, *abs(add(x, neg(one)))));
     REQUIRE(eq(*im, *zero));
 }
+
+TEST_CASE("RealImag: UnevaluatedExpr", "[as_real_imag]")
+{
+    RCP<const Basic> re, im;
+    as_real_imag(unevaluated_expr(add(integer(2), mul(integer(3), I))),
+                 outArg(re), outArg(im));
+    REQUIRE(eq(*re, *integer(2)));
+    REQUIRE(eq(*im, *integer(3)));
+}
