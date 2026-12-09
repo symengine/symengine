@@ -148,11 +148,6 @@ TEST_CASE("eval_double: eval_double", "[eval_double]")
         REQUIRE(::fabs(val - vec[i].second) < 1e-12);
     }
 
-    for (unsigned i = 0; i < vec.size(); i++) {
-        double val = eval_double_single_dispatch(*vec[i].first);
-        REQUIRE(::fabs(val - vec[i].second) < 1e-12);
-    }
-
     // Booleans
     REQUIRE(eval_double(*boolean(true)) == 1.0);
     REQUIRE(eval_double(*boolean(false)) == 0.0);
@@ -172,22 +167,14 @@ TEST_CASE("eval_double: eval_double", "[eval_double]")
 
     // Symbol must raise an exception
     CHECK_THROWS_AS(eval_double(*symbol("x")), SymEngineException);
-    CHECK_THROWS_AS(eval_double_single_dispatch(*symbol("x")),
-                    NotImplementedError);
 
     // TODO: this is not implemented yet, so we check that it raises an
     // exception for now
     CHECK_THROWS_AS(eval_double(*levi_civita({r1})), NotImplementedError);
-    CHECK_THROWS_AS(eval_double_single_dispatch(*levi_civita({r1})),
-                    NotImplementedError);
 
     CHECK_THROWS_AS(eval_double(*zeta(r1, r2)), NotImplementedError);
-    CHECK_THROWS_AS(eval_double_single_dispatch(*zeta(r1, r2)),
-                    NotImplementedError);
 
     CHECK_THROWS_AS(eval_double(*constant("dummy")), NotImplementedError);
-    CHECK_THROWS_AS(eval_double_single_dispatch(*constant("dummy")),
-                    NotImplementedError);
     // ... we don't test the rest of functions that are not implemented.
 }
 
@@ -289,12 +276,6 @@ TEST_CASE("eval_double and eval_complex_double: Conjugate", "[eval_double]")
         = conjugate(pow(integer(2), div(one, integer(3))));
     double expected_real = std::cbrt(2.0);
     CHECK(std::abs(eval_double(*real_expr) - expected_real) < 1e-12);
-    CHECK(std::abs(SymEngine::eval_double_single_dispatch(*real_expr)
-                   - expected_real)
-          < 1e-12);
-    CHECK(std::abs(SymEngine::eval_double_visitor_pattern(*real_expr)
-                   - expected_real)
-          < 1e-12);
 
     RCP<const Basic> sym_conj = conjugate(sin(x));
     CHECK(std::abs(eval_double(*sym_conj, {{x, 1.2}}) - std::sin(1.2)) < 1e-12);
