@@ -115,6 +115,20 @@ to_code_printer_precision(const BasicCodePrinterSettings *settings)
     return settings->precision;
 }
 
+template <typename Visitor, typename T>
+void visitor_call_batch(Visitor &v, T *const outs, const T *const inps,
+                        size_t npts)
+{
+    const size_t nin = v.get_num_inputs();
+    const size_t nout = v.get_num_outputs();
+    if (nout == 0) {
+        return;
+    }
+    for (size_t i = 0; i < npts; ++i) {
+        v.call(outs + i * nout, inps + i * nin);
+    }
+}
+
 } // namespace
 
 extern "C" {
@@ -1978,11 +1992,14 @@ CLambdaRealDoubleVisitor *lambda_real_double_visitor_new()
     return new CLambdaRealDoubleVisitor();
 }
 
-void lambda_real_double_visitor_init(CLambdaRealDoubleVisitor *self,
-                                     const CVecBasic *args,
-                                     const CVecBasic *exprs, int perform_cse)
+CWRAPPER_OUTPUT_TYPE
+lambda_real_double_visitor_init(CLambdaRealDoubleVisitor *self,
+                                const CVecBasic *args, const CVecBasic *exprs,
+                                int perform_cse)
 {
+    CWRAPPER_BEGIN
     self->m.init(args->m, exprs->m, perform_cse);
+    CWRAPPER_END
 }
 
 void lambda_real_double_visitor_call(CLambdaRealDoubleVisitor *self,
@@ -1990,6 +2007,14 @@ void lambda_real_double_visitor_call(CLambdaRealDoubleVisitor *self,
                                      const double *const inps)
 {
     self->m.call(outs, inps);
+}
+
+void lambda_real_double_visitor_call_batch(CLambdaRealDoubleVisitor *self,
+                                           double *const outs,
+                                           const double *const inps,
+                                           size_t npts)
+{
+    visitor_call_batch(self->m, outs, inps, npts);
 }
 
 void lambda_real_double_visitor_free(CLambdaRealDoubleVisitor *self)
@@ -2008,11 +2033,14 @@ CLLVMDoubleVisitor *llvm_double_visitor_new()
     return new CLLVMDoubleVisitor();
 }
 
-void llvm_double_visitor_init(CLLVMDoubleVisitor *self, const CVecBasic *args,
-                              const CVecBasic *exprs, int perform_cse,
-                              int opt_level)
+CWRAPPER_OUTPUT_TYPE llvm_double_visitor_init(CLLVMDoubleVisitor *self,
+                                              const CVecBasic *args,
+                                              const CVecBasic *exprs,
+                                              int perform_cse, int opt_level)
 {
+    CWRAPPER_BEGIN
     self->m.init(args->m, exprs->m, perform_cse, opt_level);
+    CWRAPPER_END
 }
 
 void llvm_double_visitor_call(CLLVMDoubleVisitor *self, double *const outs,
@@ -2021,10 +2049,24 @@ void llvm_double_visitor_call(CLLVMDoubleVisitor *self, double *const outs,
     self->m.call(outs, inps);
 }
 
+void llvm_double_visitor_call_batch(CLLVMDoubleVisitor *self,
+                                    double *const outs,
+                                    const double *const inps, size_t npts)
+{
+    visitor_call_batch(self->m, outs, inps, npts);
+}
+
+symengine_llvm_double_function
+llvm_double_visitor_get_function(const CLLVMDoubleVisitor *self)
+{
+    return self->m.get_function_pointer();
+}
+
 void llvm_double_visitor_free(CLLVMDoubleVisitor *self)
 {
     delete self;
 }
+
 // float
 struct CLLVMFloatVisitor {
     SymEngine::LLVMFloatVisitor m;
@@ -2035,11 +2077,14 @@ CLLVMFloatVisitor *llvm_float_visitor_new()
     return new CLLVMFloatVisitor();
 }
 
-void llvm_float_visitor_init(CLLVMFloatVisitor *self, const CVecBasic *args,
-                             const CVecBasic *exprs, int perform_cse,
-                             int opt_level)
+CWRAPPER_OUTPUT_TYPE llvm_float_visitor_init(CLLVMFloatVisitor *self,
+                                             const CVecBasic *args,
+                                             const CVecBasic *exprs,
+                                             int perform_cse, int opt_level)
 {
+    CWRAPPER_BEGIN
     self->m.init(args->m, exprs->m, perform_cse, opt_level);
+    CWRAPPER_END
 }
 
 void llvm_float_visitor_call(CLLVMFloatVisitor *self, float *const outs,
@@ -2048,11 +2093,24 @@ void llvm_float_visitor_call(CLLVMFloatVisitor *self, float *const outs,
     self->m.call(outs, inps);
 }
 
+void llvm_float_visitor_call_batch(CLLVMFloatVisitor *self, float *const outs,
+                                   const float *const inps, size_t npts)
+{
+    visitor_call_batch(self->m, outs, inps, npts);
+}
+
+symengine_llvm_float_function
+llvm_float_visitor_get_function(const CLLVMFloatVisitor *self)
+{
+    return self->m.get_function_pointer();
+}
+
 void llvm_float_visitor_free(CLLVMFloatVisitor *self)
 {
     delete self;
 }
-#ifdef SYMENGINE_HAVE_LLVM_LONG_DOUBLE
+
+#ifdef HAVE_SYMENGINE_LLVM_LONG_DOUBLE
 // long double
 struct CLLVMLongDoubleVisitor {
     SymEngine::LLVMLongDoubleVisitor m;
@@ -2063,12 +2121,15 @@ CLLVMLongDoubleVisitor *llvm_long_double_visitor_new()
     return new CLLVMLongDoubleVisitor();
 }
 
-void llvm_long_double_visitor_init(CLLVMLongDoubleVisitor *self,
-                                   const CVecBasic *args,
-                                   const CVecBasic *exprs, int perform_cse,
-                                   int opt_level)
+CWRAPPER_OUTPUT_TYPE llvm_long_double_visitor_init(CLLVMLongDoubleVisitor *self,
+                                                   const CVecBasic *args,
+                                                   const CVecBasic *exprs,
+                                                   int perform_cse,
+                                                   int opt_level)
 {
+    CWRAPPER_BEGIN
     self->m.init(args->m, exprs->m, perform_cse, opt_level);
+    CWRAPPER_END
 }
 
 void llvm_long_double_visitor_call(CLLVMLongDoubleVisitor *self,
@@ -2076,6 +2137,20 @@ void llvm_long_double_visitor_call(CLLVMLongDoubleVisitor *self,
                                    const long double *const inps)
 {
     self->m.call(outs, inps);
+}
+
+void llvm_long_double_visitor_call_batch(CLLVMLongDoubleVisitor *self,
+                                         long double *const outs,
+                                         const long double *const inps,
+                                         size_t npts)
+{
+    visitor_call_batch(self->m, outs, inps, npts);
+}
+
+symengine_llvm_long_double_function
+llvm_long_double_visitor_get_function(const CLLVMLongDoubleVisitor *self)
+{
+    return self->m.get_function_pointer();
 }
 
 void llvm_long_double_visitor_free(CLLVMLongDoubleVisitor *self)
