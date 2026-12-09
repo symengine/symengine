@@ -1,3 +1,4 @@
+#include <cmath>
 #include <limits>
 #include <symengine/printers/strprinter.h>
 
@@ -209,6 +210,12 @@ void StrPrinter::bvisit(const Complex &x)
 
 std::string print_double(double d)
 {
+    if (std::isnan(d)) {
+        return "nan";
+    }
+    if (std::isinf(d)) {
+        return d > 0 ? "inf" : "-inf";
+    }
     std::ostringstream s;
     s.precision(std::numeric_limits<double>::digits10);
     s << d;
