@@ -152,11 +152,17 @@ public:
     //! Expression. They are hidden friends, found only by argument-dependent
     //! lookup when the argument is an Expression, so calls with an RCP and
     //! uses of e.g. `&SymEngine::sin` still refer to the RCP<const Basic>
-    //! overloads.
+    //! overloads. They are also templates constrained to Expression, because
+    //! MSVC makes friends visible to ordinary lookup, and a non-template
+    //! friend would then make calls like `sqrt(pi)` (with an RCP<const T>
+    //! argument) ambiguous.
 #define SYMENGINE_EXPRESSION_FUNCTION(f)                                       \
-    friend Expression f(const Expression &arg)                                 \
+    template <class T, typename std::enable_if<                                \
+                           std::is_same<T, Expression>::value, int>::type      \
+                       = 0>                                                    \
+    friend Expression f(const T &arg)                                          \
     {                                                                          \
-        return Expression(SymEngine::f(arg.m_basic));                          \
+        return Expression(SymEngine::f(arg.get_basic()));                      \
     }
     SYMENGINE_EXPRESSION_FUNCTION(sqrt)
     SYMENGINE_EXPRESSION_FUNCTION(cbrt)
