@@ -1,3 +1,4 @@
+#include <limits>
 #include "catch.hpp"
 #include <chrono>
 
@@ -445,6 +446,14 @@ TEST_CASE("test_floats(): printing", "[printing]")
     p = complex_double(std::complex<double>(0.1, 0.2));
     p = mul(p, x);
     REQUIRE(p->__str__() == "(0.1 + 0.2*I)*x");
+
+    const double inf = std::numeric_limits<double>::infinity();
+    REQUIRE(real_double(inf)->__str__() == "inf");
+    REQUIRE(real_double(-inf)->__str__() == "-inf");
+    REQUIRE(real_double(std::numeric_limits<double>::quiet_NaN())->__str__()
+            == "nan");
+    REQUIRE(complex_double(std::complex<double>(inf, 1.0))->__str__()
+            == "inf + 1.0*I");
 
     p = real_double(123);
     p = sub(p, x);
