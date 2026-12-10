@@ -32,6 +32,7 @@ using SymEngine::symbol;
 using SymEngine::Symbol;
 using SymEngine::SymEngineException;
 using SymEngine::tribool;
+using SymEngine::unevaluated_expr;
 
 TEST_CASE("Test is zero", "[is_zero]")
 {
@@ -783,4 +784,36 @@ TEST_CASE("Test is_algebraic/is_transcendental", "[is_algebraic]")
     REQUIRE(is_true(is_transcendental(*sin(integer(1)))));
     REQUIRE(is_true(is_transcendental(*sinh(integer(2)))));
     REQUIRE(is_true(is_transcendental(*lambertw(integer(2)))));
+}
+
+TEST_CASE("Test UnevaluatedExpr", "[test_visitors]")
+{
+    RCP<const Symbol> x = symbol("x");
+    RCP<const Basic> u0 = unevaluated_expr(integer(0));
+    RCP<const Basic> u2 = unevaluated_expr(integer(2));
+    RCP<const Basic> um2 = unevaluated_expr(integer(-2));
+    RCP<const Basic> uhalf = unevaluated_expr(Rational::from_two_ints(1, 2));
+    RCP<const Basic> upi = unevaluated_expr(pi);
+
+    REQUIRE(is_true(is_zero(*u0)));
+    REQUIRE(is_false(is_zero(*u2)));
+    REQUIRE(is_true(is_nonzero(*u2)));
+    REQUIRE(is_true(is_positive(*u2)));
+    REQUIRE(is_true(is_nonnegative(*u2)));
+    REQUIRE(is_true(is_negative(*um2)));
+    REQUIRE(is_true(is_nonpositive(*um2)));
+    REQUIRE(is_true(is_integer(*u2)));
+    REQUIRE(is_false(is_integer(*uhalf)));
+    REQUIRE(is_true(is_rational(*uhalf)));
+    REQUIRE(is_true(is_irrational(*upi)));
+    REQUIRE(is_true(is_real(*u2)));
+    REQUIRE(is_true(is_complex(*u2)));
+    REQUIRE(is_true(is_finite(*u2)));
+    REQUIRE(is_true(is_algebraic(*u2)));
+    REQUIRE(is_true(is_transcendental(*upi)));
+
+    // Assumptions on symbols are seen through the wrapper
+    Assumptions a({Gt(x, integer(0))});
+    REQUIRE(is_true(is_positive(*unevaluated_expr(x), &a)));
+    REQUIRE(is_indeterminate(is_positive(*unevaluated_expr(x))));
 }

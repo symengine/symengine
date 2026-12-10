@@ -340,7 +340,9 @@ void CodePrinter::bvisit(const Sign &x)
 }
 void CodePrinter::bvisit(const UnevaluatedExpr &x)
 {
-    str_ = apply(x.get_arg());
+    // Keep the parentheses so that e.g. 2*UnevaluatedExpr(1 + x) is not
+    // printed as 2*1 + x.
+    str_ = "(" + apply(x.get_arg()) + ")";
 }
 void CodePrinter::bvisit(const UnivariateSeries &x)
 {

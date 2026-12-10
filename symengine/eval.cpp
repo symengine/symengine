@@ -73,6 +73,13 @@ public:
     {
         result_ = evalf_numeric(x, bits, true);
     }
+    void bvisit(const UnevaluatedExpr &x)
+    {
+        // Numerical evaluation looks through the wrapper, as eval_double,
+        // eval_mpfr, etc. do; otherwise e.g. gamma(UnevaluatedExpr(1000))
+        // would become gamma(UnevaluatedExpr(1000.0)).
+        apply(x.get_arg());
+    }
     void bvisit(const NumberWrapper &x)
     {
         result_ = x.eval(bits)->rcp_from_this();

@@ -241,10 +241,13 @@ TEST_CASE("Codegen boolean support", "[ccode][cudacode]")
             == "((x == 0.0f) ? (0.0f) : ((x < 0.0f) ? (-1.0f) : (1.0f)))");
 
     auto uneval_expr = unevaluated_expr(add(x, y));
-    REQUIRE(ccode(*uneval_expr) == "x + y");
-    REQUIRE(ccode(*uneval_expr, CodePrinterPrecision::Float) == "x + y");
-    REQUIRE(cudacode(*uneval_expr) == "x + y");
-    REQUIRE(cudacode(*uneval_expr, CodePrinterPrecision::Float) == "x + y");
+    REQUIRE(ccode(*uneval_expr) == "(x + y)");
+    REQUIRE(ccode(*uneval_expr, CodePrinterPrecision::Float) == "(x + y)");
+    REQUIRE(cudacode(*uneval_expr) == "(x + y)");
+    REQUIRE(cudacode(*uneval_expr, CodePrinterPrecision::Float) == "(x + y)");
+    // The grouping is kept, so the operands are not regrouped
+    REQUIRE(ccode(*mul(integer(2), uneval_expr)) == "2*(x + y)");
+    REQUIRE(jscode(*mul(integer(2), uneval_expr)) == "2*(x + y)");
 }
 
 TEST_CASE("Dummy", "[CodePrinter]")
