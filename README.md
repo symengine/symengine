@@ -196,4 +196,6 @@ To build with more optimizations, you can use the above dependencies and options
 
 Please follow the [C++ Style Guide](docs/Doxygen/md/style_guide.md) when developing.
 
+How to make a release is described in [RELEASE.md](RELEASE.md).
+
 The design decisions are documented in [Design](https://symengine.org/design/design.html).
