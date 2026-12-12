@@ -12,6 +12,9 @@
 #ifdef HAVE_SYMENGINE_LLVM
 #include <symengine/llvm_double.h>
 #include <symengine/eval_mpfr.h>
+#if defined(WITH_SYMENGINE_THREAD_SAFE)
+#include <thread>
+#endif
 using SymEngine::LLVMDoubleVisitor;
 using SymEngine::LLVMFloatVisitor;
 
@@ -622,6 +625,33 @@ TEST_CASE("Check llvm with opt_level 0-3 is equal to llvm without opt_level",
         }
     }
 }
+
+#if defined(WITH_SYMENGINE_THREAD_SAFE)
+TEST_CASE("LLVMDoubleVisitor compiles the same object code in each thread",
+          "[llvm_double]")
+{
+    RCP<const Basic> x = symbol("x");
+    RCP<const Basic> y = symbol("y");
+    RCP<const Basic> r = add(sin(x), mul(pow(y, integer(3)), log(x)));
+    for (unsigned opt_level = 0; opt_level < 4; ++opt_level) {
+        // The second init uses the target machine of the first init
+        LLVMDoubleVisitor v;
+        v.init({x, y}, *r, true, opt_level);
+        v.init({x, y}, *r, true, opt_level);
+        // A new thread creates its own target machine
+        std::string code;
+        double value;
+        std::thread([&]() {
+            LLVMDoubleVisitor w;
+            w.init({x, y}, *r, true, opt_level);
+            code = w.dumps();
+            value = w.call({0.5, 2.0});
+        }).join();
+        REQUIRE(code == v.dumps());
+        REQUIRE(value == v.call({0.5, 2.0}));
+    }
+}
+#endif
 
 TEST_CASE("Check llvm save and load", "[llvm_double]")
 {
