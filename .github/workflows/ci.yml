@@ -135,6 +135,17 @@ jobs:
             EXTRA_APT_REPOSITORY: 'deb http://apt.llvm.org/noble/ llvm-toolchain-noble-22 main'
             EXTRA_APT_PACKAGES: llvm-22
 
+          # Release and Debug builds with the latest GCC, from conda-forge
+          - BUILD_TYPE: Release
+            WITH_CONDA_GCC: 16
+            OS: ubuntu-24.04
+            CC: gcc
+
+          - BUILD_TYPE: Debug
+            WITH_CONDA_GCC: 16
+            OS: ubuntu-24.04
+            CC: gcc
+
           # Release build on AArch64 (LLVM lowers llvm.powi to __powidf2 calls)
           - BUILD_TYPE: Release
             OS: ubuntu-24.04-arm
@@ -305,6 +316,7 @@ jobs:
       EXTRA_APT_PACKAGES: ${{ matrix.EXTRA_APT_PACKAGES }}
       WITH_ECM: ${{ matrix.WITH_ECM }}
       WITH_LATEST_GCC: ${{ matrix.WITH_LATEST_GCC }}
+      WITH_CONDA_GCC: ${{ matrix.WITH_CONDA_GCC }}
       OS: ${{ matrix.OS }}
       WITH_FLINT_DEV: ${{ matrix.WITH_FLINT_DEV }}
       CC: ${{ matrix.CC }}
@@ -322,7 +334,7 @@ jobs:
       BUILD_FOR_DISTRIBUTION: ${{ matrix.BUILD_FOR_DISTRIBUTION }}
       MSVC_USE_MT: ${{ matrix.MSVC_USE_MT }}
       WITH_LLVM_DYLIB: ${{ matrix.WITH_LLVM_DYLIB }}
-      OPTIONS: ${{ matrix.BUILD_TYPE }}-${{ matrix.OS }}-${{ matrix.CC }}-${{ matrix.USE_GLIBCXX_DEBUG }}-${{ matrix.WITH_MPFR }}-${{ matrix.WITH_LLVM }}-${{ matrix.WITH_BENCHMARKS }}-${{ matrix.WITH_BENCHMARKS_GOOGLE }}-${{ matrix.WITH_SYMENGINE_RCP }}-${{ matrix.TEST_IN_TREE }}-${{ matrix.WITH_SYMENGINE_THREAD_SAFE }}-${{ matrix.WITH_PRIMESIEVE }}-${{ matrix.INTEGER_CLASS }}-${{ matrix.WITH_ARB }}-${{ matrix.WITH_PIRANHA }}-${{ matrix.WITH_BFD }}-${{ matrix.WITH_FLINT }}-${{ matrix.WITH_ECM }}-${{ matrix.WITH_LATEST_GCC }}-${{ matrix.WITH_FLINT_DEV }}-${{ matrix.WITH_UNITY_BUILD }}-${{ matrix.WITH_COVERAGE }}-${{ matrix.BUILD_METAL_TESTS }}-${{ matrix.WITH_SANITIZE }}-${{ matrix.WITH_MPC }}-${{ matrix.BUILD_SHARED_LIBS }}-${{ matrix.NO_RTTI }}-${{ matrix.MSYS_ENV }}-${{ matrix.BUILD_BENCHMARKS }}-${{ matrix.BUILD_FOR_DISTRIBUTION }}-${{ matrix.MSVC_USE_MT }}-${{ matrix.WITH_LLVM_DYLIB }}
+      OPTIONS: ${{ matrix.BUILD_TYPE }}-${{ matrix.OS }}-${{ matrix.CC }}-${{ matrix.USE_GLIBCXX_DEBUG }}-${{ matrix.WITH_MPFR }}-${{ matrix.WITH_LLVM }}-${{ matrix.WITH_BENCHMARKS }}-${{ matrix.WITH_BENCHMARKS_GOOGLE }}-${{ matrix.WITH_SYMENGINE_RCP }}-${{ matrix.TEST_IN_TREE }}-${{ matrix.WITH_SYMENGINE_THREAD_SAFE }}-${{ matrix.WITH_PRIMESIEVE }}-${{ matrix.INTEGER_CLASS }}-${{ matrix.WITH_ARB }}-${{ matrix.WITH_PIRANHA }}-${{ matrix.WITH_BFD }}-${{ matrix.WITH_FLINT }}-${{ matrix.WITH_ECM }}-${{ matrix.WITH_LATEST_GCC }}-${{ matrix.WITH_CONDA_GCC }}-${{ matrix.WITH_FLINT_DEV }}-${{ matrix.WITH_UNITY_BUILD }}-${{ matrix.WITH_COVERAGE }}-${{ matrix.BUILD_METAL_TESTS }}-${{ matrix.WITH_SANITIZE }}-${{ matrix.WITH_MPC }}-${{ matrix.BUILD_SHARED_LIBS }}-${{ matrix.NO_RTTI }}-${{ matrix.MSYS_ENV }}-${{ matrix.BUILD_BENCHMARKS }}-${{ matrix.BUILD_FOR_DISTRIBUTION }}-${{ matrix.MSVC_USE_MT }}-${{ matrix.WITH_LLVM_DYLIB }}
       CCACHE_DIR: 'D:\a\_temp\msys\msys64\home\runneradmin\.ccache'
 
     steps:

@@ -1,6 +1,13 @@
 #include "catch.hpp"
 #include <chrono>
 
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 13
+// GCC inlines e.g. ComplexDouble::sub(*integer(-1)) and warns that the
+// is_a<Complex> branch would read past the end of the Integer, which it cannot
+// prove is unreachable.
+#pragma GCC diagnostic ignored "-Warray-bounds"
+#endif
+
 #include <symengine/add.h>
 #include <symengine/pow.h>
 #include <symengine/logic.h>

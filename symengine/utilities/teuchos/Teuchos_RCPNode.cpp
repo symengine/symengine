@@ -694,8 +694,7 @@ ActiveRCPNodesSetup::~ActiveRCPNodesSetup()
 
 void Teuchos::ActiveRCPNodesSetup::foo()
 {
-  int dummy = count_;
-  ++dummy; // Avoid unused variable warning (bug 2664)
+  (void)count_; // Avoid unused variable warning (bug 2664)
 }
 
 

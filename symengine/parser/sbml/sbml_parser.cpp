@@ -200,13 +200,21 @@ RCP<const Basic> SbmlParser::functionify(const std::string &name)
 RCP<const Basic> SbmlParser::functionify(const std::string &name,
                                          vec_basic &params)
 {
+    // Cast pow, which is overloaded by a template in expression.h, which may
+    // be included before this file in a unity build
+    using double_arg_func = RCP<const Basic> (*)(const RCP<const Basic> &,
+                                                 const RCP<const Basic> &);
     const static std::map<
         const std::string,
         const std::function<RCP<const Basic>(const RCP<const Basic> &,
                                              const RCP<const Basic> &)>>
         double_arg_functions = {
-            {"minus", sub}, {"divide", div}, {"pow", pow},
-            {"power", pow}, {"root", root},  {"log", sbml_log},
+            {"minus", sub},
+            {"divide", div},
+            {"pow", (double_arg_func)pow},
+            {"power", (double_arg_func)pow},
+            {"root", root},
+            {"log", sbml_log},
         };
 
     const static std::map<const std::string,

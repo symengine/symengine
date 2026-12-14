@@ -470,7 +470,7 @@ void loc_abort_callback_print_stack(int sig_num)
 RCP<StacktraceAddresses> get_stacktrace_addresses(int impl_stacktrace_depth)
 {
   const int STACKTRACE_ARRAY_SIZE = 100; // 2010/05/22: rabartl: Is this large enough?
-  void *stacktrace_array[STACKTRACE_ARRAY_SIZE];
+  void *stacktrace_array[STACKTRACE_ARRAY_SIZE] = {};
 #ifdef HAVE_TEUCHOS_EXECINFO
   const size_t stacktrace_size = backtrace(stacktrace_array,
     STACKTRACE_ARRAY_SIZE);
