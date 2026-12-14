@@ -34,6 +34,7 @@
 #include "llvm/Support/Path.h"
 #include <algorithm>
 #include <cassert>
+#include <map>
 #include <memory>
 #include <vector>
 #include <fstream>
@@ -90,6 +91,31 @@ T get_or_throw(llvm::Expected<T> expected)
 {
     throw_if_error(expected.takeError());
     return std::move(*expected);
+}
+
+// Return the target machine of this thread for the host and opt_level. A target
+// machine is not thread safe, so each thread creates its own target machines.
+llvm::TargetMachine &host_target_machine(unsigned opt_level)
+{
+    thread_local std::map<unsigned, std::unique_ptr<llvm::TargetMachine>>
+        target_machines;
+    auto &target_machine = target_machines[opt_level];
+    if (not target_machine) {
+        auto jtmb
+            = get_or_throw(llvm::orc::JITTargetMachineBuilder::detectHost());
+        jtmb.setCodeGenOptLevel(static_cast<CodeGenOptLevel>(opt_level));
+        target_machine = get_or_throw(jtmb.createTargetMachine());
+#if (LLVM_VERSION_MAJOR == 9)
+        // AArch64 GlobalISel doesn't support MachO's large code model
+        // https://github.com/llvm/llvm-project/commit/366ab0d086a457b085e3c9ba1c987d5499079cd6)
+        if (target_machine->getTargetTriple().getArch() == llvm::Triple::aarch64
+            && target_machine->getCodeModel() == llvm::CodeModel::Large
+            && target_machine->getTargetTriple().isOSBinFormatMachO()) {
+            target_machine->setGlobalISel(false);
+        }
+#endif
+    }
+    return *target_machine;
 }
 
 // Return the address of a symbol in the JIT, or 0 if it is not defined
@@ -188,23 +214,12 @@ void LLVMVisitor::init(const vec_basic &inputs, const vec_basic &outputs,
     context = make_unique<llvm::LLVMContext>();
     symbols = inputs;
 
-    auto jtmb = get_or_throw(llvm::orc::JITTargetMachineBuilder::detectHost());
-    jtmb.setCodeGenOptLevel(static_cast<CodeGenOptLevel>(opt_level));
-    auto target_machine = get_or_throw(jtmb.createTargetMachine());
-#if (LLVM_VERSION_MAJOR == 9)
-    // AArch64 GlobalISel doesn't support MachO's large code model
-    // https://github.com/llvm/llvm-project/commit/366ab0d086a457b085e3c9ba1c987d5499079cd6)
-    if (target_machine->getTargetTriple().getArch() == llvm::Triple::aarch64
-        && target_machine->getCodeModel() == llvm::CodeModel::Large
-        && target_machine->getTargetTriple().isOSBinFormatMachO()) {
-        target_machine->setGlobalISel(false);
-    }
-#endif
+    llvm::TargetMachine &target_machine = host_target_machine(opt_level);
 
     // Create some module to put our function into it.
     std::unique_ptr<llvm::Module> module
         = make_unique<llvm::Module>("SymEngine", *context.get());
-    module->setDataLayout(target_machine->createDataLayout());
+    module->setDataLayout(target_machine.createDataLayout());
     mod = module.get();
 
     auto F = get_function_type(context.get());
@@ -302,9 +317,9 @@ void LLVMVisitor::init(const vec_basic &inputs, const vec_basic &outputs,
     using OptimizationLevel = llvm::OptimizationLevel;
 #endif
 #if (LLVM_VERSION_MAJOR == 12)
-    llvm::PassBuilder PB(false, target_machine.get());
+    llvm::PassBuilder PB(false, &target_machine);
 #else
-    llvm::PassBuilder PB(target_machine.get());
+    llvm::PassBuilder PB(&target_machine);
 #endif
     llvm::ModuleAnalysisManager MAM;
     llvm::CGSCCAnalysisManager CGAM;
@@ -344,7 +359,7 @@ void LLVMVisitor::init(const vec_basic &inputs, const vec_basic &outputs,
     // module->print(llvm::errs(), nullptr);
 
     // Compile the module to object code, which is kept in membuffer
-    llvm::orc::SimpleCompiler compiler(*target_machine);
+    llvm::orc::SimpleCompiler compiler(target_machine);
 #if (LLVM_VERSION_MAJOR < 10)
     auto obj = compiler(*module);
 #else
