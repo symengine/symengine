@@ -46,7 +46,12 @@ if [[ "${CC}" == "cl" ]]; then
 fi
 export GCOV_EXECUTABLE=gcov
 
-if [[ "${RUNNER_OS}" == "Linux" ]] && [[ "${CC}" == "gcc" ]]; then
+if [[ "${WITH_CONDA_GCC}" != "" ]]; then
+    # gcc and g++ from conda-forge, installed below
+    export CC=gcc
+    export CXX=g++
+    export GCOV_EXECUTABLE=gcov
+elif [[ "${RUNNER_OS}" == "Linux" ]] && [[ "${CC}" == "gcc" ]]; then
     if [[ "${WITH_LATEST_GCC}" == "yes" ]]; then
         export CC=gcc-12
         export CXX=g++-12
@@ -78,6 +83,9 @@ else
   conda info -a
 
   conda_pkgs="$conda_pkgs ccache"
+  if [[ "${WITH_CONDA_GCC}" != "" ]]; then
+      conda_pkgs="$conda_pkgs gcc=${WITH_CONDA_GCC} gxx=${WITH_CONDA_GCC}"
+  fi
   if [[ "${CC}" == "cl" ]]; then
       conda_pkgs="$conda_pkgs ninja"
   fi
