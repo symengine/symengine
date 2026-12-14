@@ -135,6 +135,13 @@ jobs:
             EXTRA_APT_REPOSITORY: 'deb http://apt.llvm.org/noble/ llvm-toolchain-noble-22 main'
             EXTRA_APT_PACKAGES: llvm-22
 
+          # Release build on AArch64 (LLVM lowers llvm.powi to __powidf2 calls)
+          - BUILD_TYPE: Release
+            OS: ubuntu-24.04-arm
+            CC: gcc
+            WITH_LLVM: yes
+            BUILD_SHARED_LIBS: yes
+
           ## In-tree builds (we just check a few configurations to make sure they work):
           # Debug build
           - BUILD_TYPE: Debug
