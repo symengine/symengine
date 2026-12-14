@@ -1,5 +1,7 @@
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ExecutionEngine/JITSymbol.h"
 #include "llvm/ExecutionEngine/Orc/CompileUtils.h"
+#include "llvm/ExecutionEngine/Orc/Core.h"
 #include "llvm/ExecutionEngine/Orc/ExecutionUtils.h"
 #include "llvm/ExecutionEngine/Orc/JITTargetMachineBuilder.h"
 #include "llvm/ExecutionEngine/Orc/LLJIT.h"
@@ -111,6 +113,67 @@ intptr_t lookup_address(llvm::orc::LLJIT &jit, const char *name)
 // compiled function, saved in the object code so that loads can read them
 const char *num_inputs_name = "symengine_num_inputs";
 const char *num_outputs_name = "symengine_num_outputs";
+
+// x**b for an integer b, as computed by __powidf2 and __powisf2 in
+// compiler-rt and libgcc
+template <typename T>
+T powi(T a, int b)
+{
+    const bool recip = b < 0;
+    T r = 1;
+    while (true) {
+        if (b & 1)
+            r *= a;
+        b /= 2;
+        if (b == 0)
+            break;
+        a *= a;
+    }
+    return recip ? 1 / r : r;
+}
+
+double powidf2(double a, int b)
+{
+    return powi(a, b);
+}
+
+float powisf2(float a, int b)
+{
+    return powi(a, b);
+}
+
+// Define the runtime helpers that LLVM may emit calls to when lowering the
+// intrinsics used here (llvm.powi on AArch64). They usually come from libgcc
+// or compiler-rt, but the JIT only searches the libraries loaded globally
+// into the process, which do not include libgcc_s when symengine is loaded
+// with dlopen(RTLD_LOCAL), e.g. from a Python extension module.
+void define_runtime_helpers(llvm::orc::LLJIT &jit)
+{
+    const auto flags
+        = llvm::JITSymbolFlags::Exported | llvm::JITSymbolFlags::Callable;
+    const std::pair<const char *, void *> helpers[]
+        = {{"__powidf2", reinterpret_cast<void *>(&powidf2)},
+           {"__powisf2", reinterpret_cast<void *>(&powisf2)}};
+#if (LLVM_VERSION_MAJOR < 11)
+    llvm::orc::MangleAndInterner mangle(jit.getExecutionSession(),
+                                        jit.getDataLayout());
+#else
+    auto mangle
+        = [&jit](const char *name) { return jit.mangleAndIntern(name); };
+#endif
+    llvm::orc::SymbolMap symbols;
+    for (const auto &helper : helpers) {
+#if (LLVM_VERSION_MAJOR < 17)
+        symbols[mangle(helper.first)] = llvm::JITEvaluatedSymbol(
+            llvm::pointerToJITTargetAddress(helper.second), flags);
+#else
+        symbols[mangle(helper.first)] = llvm::orc::ExecutorSymbolDef(
+            llvm::orc::ExecutorAddr::fromPtr(helper.second), flags);
+#endif
+    }
+    throw_if_error(jit.getMainJITDylib().define(
+        llvm::orc::absoluteSymbols(std::move(symbols))));
+}
 } // namespace
 
 LLVMVisitor::LLVMVisitor() = default;
@@ -955,6 +1018,7 @@ void LLVMVisitor::link_membuffer()
     num_outputs = 0;
     try {
         jit = get_or_throw(llvm::orc::LLJITBuilder().create());
+        define_runtime_helpers(*jit);
 
 #if (LLVM_VERSION_MAJOR < 17)
         // Resolve external functions (e.g. from libm) using the symbols of the
