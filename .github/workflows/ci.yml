@@ -138,8 +138,9 @@ jobs:
           # Release build on AArch64 (LLVM lowers llvm.powi to __powidf2 calls)
           - BUILD_TYPE: Release
             OS: ubuntu-24.04-arm
-            CC: gcc-13
-            CXX: g++-13
+            CC: clang-18
+            CXX: clang++-18
+            EXTRA_APT_PACKAGES: clang-18
             WITH_LLVM: yes
             BUILD_SHARED_LIBS: yes
 
