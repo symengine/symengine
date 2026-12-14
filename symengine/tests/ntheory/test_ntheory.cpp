@@ -734,6 +734,43 @@ TEST_CASE("test_nthroot_mod(): ntheory", "[ntheory]")
         }
     }
 
+    // A negative a is solved as its residue, also when 4 divides the modulus.
+    // -41 and -57 are 3 mod 4, and an even power of an odd number is 1 mod 4.
+    roots.clear();
+    nthroot_mod_list(roots, integer(-41), integer(6), integer(12));
+    REQUIRE(roots.size() == 0);
+    REQUIRE(nthroot_mod(outArg(nthroot), integer(-57), i4, i4) == false);
+    for (long m : {4, 8, 12, 16, 20, 36, 48, 64}) {
+        for (long n = 1; n <= 6; ++n) {
+            for (long a = -2 * m; a < 0; ++a) {
+                long residue = (a % m + m) % m;
+                std::vector<long> expected;
+                for (long x = 0; x < m; ++x) {
+                    long t = 1;
+                    for (long j = 0; j < n; ++j)
+                        t = t * x % m;
+                    if (t == residue)
+                        expected.push_back(x);
+                }
+                roots.clear();
+                nthroot_mod_list(roots, integer(a), integer(n), integer(m));
+                REQUIRE(roots.size() == expected.size());
+                for (size_t i = 0; i < roots.size(); ++i)
+                    REQUIRE(roots[i]->as_integer_class()
+                            == integer_class(expected[i]));
+                REQUIRE(nthroot_mod(outArg(nthroot), integer(a), integer(n),
+                                    integer(m))
+                        == not expected.empty());
+                if (not expected.empty()) {
+                    rem = rcp_static_cast<const Integer>(
+                        nthroot->powint(*integer(n)));
+                    rem = integer(rem->as_integer_class() - a);
+                    REQUIRE(divides(*rem, *integer(m)));
+                }
+            }
+        }
+    }
+
     roots.clear();
     nthroot_mod_list(roots, i1, i18, zero);
     REQUIRE(roots.size() == 0);

@@ -1182,10 +1182,13 @@ bool _nthroot_mod_prime_power(std::vector<RCP<const Integer>> &roots,
                 return true;
             }
             if (k == 2) {
-                if (c > 0 and a % 4 == 3) {
+                // a is odd, so a4 is 1 or 3; a % 4 would be -1 or -3 if a < 0.
+                integer_class a4;
+                mp_fdiv_r(a4, a, integer_class(4));
+                if (c > 0 and a4 == 3) {
                     return false;
                 }
-                roots.push_back(integer(a % 4));
+                roots.push_back(integer(a4));
                 if (all_roots and c > 0)
                     roots.push_back(integer(3));
                 return true;
@@ -1248,7 +1251,7 @@ bool _nthroot_mod_prime_power(std::vector<RCP<const Integer>> &roots,
     } else {
         integer_class _a;
         mp_pow_ui(pk, p, k);
-        _a = a % pk;
+        mp_fdiv_r(_a, a, pk);
         unsigned m;
         integer_class pm;
         if (_a == 0) {
