@@ -2,6 +2,8 @@
 
 #include <symengine/eval_double.h>
 #include <symengine/basic.h>
+#include <symengine/complex_double.h>
+#include <symengine/real_double.h>
 #include <symengine/visitor.h>
 #include <symengine/symengine_exception.h>
 
@@ -10,12 +12,15 @@ using SymEngine::add;
 using SymEngine::as_numer_denom;
 using SymEngine::Basic;
 using SymEngine::Complex;
+using SymEngine::complex_double;
 using SymEngine::div;
+using SymEngine::Inf;
 using SymEngine::Integer;
 using SymEngine::integer;
 using SymEngine::is_a;
 using SymEngine::make_rcp;
 using SymEngine::map_basic_basic;
+using SymEngine::minus_one;
 using SymEngine::mul;
 using SymEngine::Mul;
 using SymEngine::neg;
@@ -24,6 +29,7 @@ using SymEngine::one;
 using SymEngine::pow;
 using SymEngine::Rational;
 using SymEngine::RCP;
+using SymEngine::real_double;
 using SymEngine::sqrt;
 using SymEngine::Symbol;
 using SymEngine::symbol;
@@ -204,4 +210,69 @@ TEST_CASE("NumerDenom: sqrt of a square in two denominators",
     double lhs = eval_double(*div(num, den)->subs(values));
     double rhs = eval_double(*e->subs(values));
     REQUIRE(std::abs(lhs - rhs) < 1e-12);
+}
+
+TEST_CASE("NumerDenom: Pow with inexact and infinite exponents",
+          "[as_numer_denom]")
+{
+    RCP<const Symbol> x = symbol("x");
+    RCP<const Symbol> y = symbol("y");
+    RCP<const Basic> r1, num, den;
+    RCP<const Basic> half = real_double(0.5);
+    RCP<const Basic> neg_quarter = real_double(-0.25);
+    RCP<const Basic> quarter = real_double(0.25);
+
+    // Issue #1708: x**0.5 * y**(-0.25) -> (x**0.5, y**0.25) without 1.0 factors
+    r1 = mul(pow(x, half), pow(y, neg_quarter));
+    as_numer_denom(r1, outArg(num), outArg(den));
+    REQUIRE(eq(*num, *pow(x, half)));
+    REQUIRE(eq(*den, *pow(y, quarter)));
+
+    // Single Pow with positive and negative floating-point exponents
+    r1 = pow(x, half);
+    as_numer_denom(r1, outArg(num), outArg(den));
+    REQUIRE(eq(*num, *r1));
+    REQUIRE(eq(*den, *one));
+
+    r1 = pow(y, neg_quarter);
+    as_numer_denom(r1, outArg(num), outArg(den));
+    REQUIRE(eq(*num, *one));
+    REQUIRE(eq(*den, *pow(y, quarter)));
+
+    // Explicit 1.0 factor in expression is still preserved in numerator,
+    // while synthetic denominator remains exact integer 1
+    r1 = mul(real_double(1.0), pow(x, half));
+    as_numer_denom(r1, outArg(num), outArg(den));
+    REQUIRE(eq(*num, *r1));
+    REQUIRE(eq(*den, *one));
+
+    // Fractional base with numerator == 1 raised to floating-point exponent:
+    // (1/x - 1/(x + 1))**0.5 == (1 / (x*(x + 1)))**0.5
+    r1 = pow(add(div(one, x), div(minus_one, add(x, one))), half);
+    as_numer_denom(r1, outArg(num), outArg(den));
+    REQUIRE(eq(*num, *one));
+    REQUIRE(eq(*den, *pow(mul(x, add(x, one)), half)));
+
+    // Sum of float-exponent terms keeps exact denominator 1
+    r1 = add(pow(x, half), pow(y, half));
+    as_numer_denom(r1, outArg(num), outArg(den));
+    REQUIRE(eq(*num, *r1));
+    REQUIRE(eq(*den, *one));
+
+    // ComplexDouble and infinite exponents must not turn synthetic 1 into
+    // 1.0 + 0.0*I or nan
+    r1 = pow(x, complex_double(std::complex<double>(1.0, 2.0)));
+    as_numer_denom(r1, outArg(num), outArg(den));
+    REQUIRE(eq(*num, *r1));
+    REQUIRE(eq(*den, *one));
+
+    r1 = pow(x, Complex::from_two_nums(*one, *integer(2)));
+    as_numer_denom(r1, outArg(num), outArg(den));
+    REQUIRE(eq(*num, *r1));
+    REQUIRE(eq(*den, *one));
+
+    r1 = pow(x, Inf);
+    as_numer_denom(r1, outArg(num), outArg(den));
+    REQUIRE(eq(*num, *r1));
+    REQUIRE(eq(*den, *one));
 }

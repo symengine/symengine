@@ -89,11 +89,11 @@ public:
 
         // if the exp is a negative numer, or is intuitively 'negative'
         if (handle_minus(exp_, outArg(exp_))) {
-            *numer_ = pow(den, exp_);
-            *denom_ = pow(num, exp_);
+            *numer_ = eq(*den, *one) ? den : pow(den, exp_);
+            *denom_ = eq(*num, *one) ? num : pow(num, exp_);
         } else {
-            *numer_ = pow(num, exp_);
-            *denom_ = pow(den, exp_);
+            *numer_ = eq(*num, *one) ? num : pow(num, exp_);
+            *denom_ = eq(*den, *one) ? den : pow(den, exp_);
         }
     }
 
