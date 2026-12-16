@@ -1,6 +1,8 @@
 #include "catch.hpp"
 #include <chrono>
 
+#include <symengine/parser.h>
+#include <symengine/polys/basic_conversions.h>
 #include <symengine/polys/uintpoly_flint.h>
 #include <symengine/polys/uintpoly_piranha.h>
 #include <symengine/polys/uratpoly.h>
@@ -13,10 +15,12 @@ using SymEngine::URatPolyPiranha;
 #endif
 using SymEngine::add;
 using SymEngine::Basic;
+using SymEngine::from_basic;
 using SymEngine::integer;
 using SymEngine::make_rcp;
 using SymEngine::map_uint_mpq;
 using SymEngine::one;
+using SymEngine::parse;
 using SymEngine::Pow;
 using SymEngine::print_stack_on_segfault;
 using SymEngine::rational_class;
@@ -49,6 +53,19 @@ TEST_CASE("Constructor of URatPolyFlint", "[URatPolyFlint]")
 
     RCP<const URatPolyFlint> T = URatPolyFlint::from_dict(x, map_uint_mpq{});
     REQUIRE(T->__str__() == "0");
+}
+
+TEST_CASE("Converting rational expressions to URatPolyFlint", "[URatPolyFlint]")
+{
+    RCP<const Symbol> x = symbol("x");
+    RCP<const Basic> expression = parse("(2/3)*x + 1/3");
+    RCP<const URatPolyFlint> expected
+        = URatPolyFlint::from_dict(x, {{0, rc(1_z, 3_z)}, {1, rc(2_z, 3_z)}});
+    REQUIRE(eq(*from_basic<URatPolyFlint>(expression), *expected));
+    REQUIRE(eq(*from_basic<URatPolyFlint>(expression, x), *expected));
+
+    expected = URatPolyFlint::from_dict(x, {{0, rc(1_z, 3_z)}});
+    REQUIRE(eq(*from_basic<URatPolyFlint>(parse("1/3"), x), *expected));
 }
 
 TEST_CASE("Adding two URatPolyFlint", "[URatPolyFlint]")

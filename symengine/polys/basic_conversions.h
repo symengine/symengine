@@ -248,7 +248,7 @@ public:
 
     void bvisit(const Rational &x)
     {
-        this->dict = URatDict(x.as_rational_class());
+        dict_set(0, x);
     }
 
     void dict_set(unsigned int pow, const Basic &x)
