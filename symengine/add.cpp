@@ -11,6 +11,7 @@
  *   @b defined here, along with the `add` and `substract` functions.
  */
 
+#include <algorithm>
 #include <symengine/add.h>
 #include <symengine/pow.h>
 #include <symengine/complex.h>
@@ -410,6 +411,8 @@ vec_basic Add::get_args() const
             args.push_back(Add::from_dict(zero, {{p.first, p.second}}));
         }
     }
+    // Order the reconstructed terms, keeping the constant first.
+    std::sort(args.end() - dict_.size(), args.end(), RCPBasicKeyLess());
     return args;
 }
 

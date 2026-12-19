@@ -307,6 +307,20 @@ TEST_CASE("Add: basic", "[basic]")
     std::cout << *r << std::endl;
 }
 
+TEST_CASE("Add: get_args is independent of term insertion order", "[basic]")
+{
+    auto x = symbol("x");
+    auto y = symbol("y");
+    auto twice_y = mul(integer(2), y);
+    auto a = add(x, twice_y);
+    auto b = add(twice_y, x);
+
+    REQUIRE(unified_eq(a->get_args(), b->get_args()));
+    auto expected = a->get_args();
+    expected.insert(expected.begin(), one);
+    REQUIRE(unified_eq(add(b, one)->get_args(), expected));
+}
+
 TEST_CASE("Integer: Basic", "[basic]")
 {
     RCP<const Integer> i = integer(5);
