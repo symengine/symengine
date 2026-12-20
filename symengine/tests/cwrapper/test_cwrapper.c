@@ -2441,6 +2441,23 @@ void test_lambda_double()
     vecbasic_free(bad_exprs);
     basic_free_stack(w);
 
+    // The LLVM API exists in every build. Without LLVM, init fails.
+    if (!symengine_have_component("llvm")) {
+        CLLVMDoubleVisitor *vis3 = llvm_double_visitor_new();
+        SYMENGINE_C_ASSERT(llvm_double_visitor_init(vis3, args, exprs, 0, 2)
+                           == SYMENGINE_NOT_IMPLEMENTED);
+        SYMENGINE_C_ASSERT(llvm_double_visitor_get_function(vis3) == NULL);
+        llvm_double_visitor_free(vis3);
+    }
+    if (!symengine_have_component("llvm_long_double")) {
+        CLLVMLongDoubleVisitor *vis4 = llvm_long_double_visitor_new();
+        SYMENGINE_C_ASSERT(
+            llvm_long_double_visitor_init(vis4, args, exprs, 0, 2)
+            == SYMENGINE_NOT_IMPLEMENTED);
+        SYMENGINE_C_ASSERT(llvm_long_double_visitor_get_function(vis4) == NULL);
+        llvm_long_double_visitor_free(vis4);
+    }
+
     basic_free_stack(two);
     basic_free_stack(x);
     basic_free_stack(y);

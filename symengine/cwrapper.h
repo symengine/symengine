@@ -902,7 +902,11 @@ SYMENGINE_EXPORT void
 lambda_real_double_visitor_free(CLambdaRealDoubleVisitor *self);
 
 //! Wrappers for LLVMDoubleVisitor, LLVMFloatVisitor and LLVMLongDoubleVisitor
-#ifdef HAVE_SYMENGINE_LLVM
+//! These functions are available in every build of SymEngine. If SymEngine was
+//! built without LLVM (see `symengine_have_component("llvm")`), or without
+//! long double support for LLVM
+//! (`symengine_have_component("llvm_long_double")`), `llvm_*_visitor_init`
+//! returns SYMENGINE_NOT_IMPLEMENTED, and the visitor must then only be freed.
 // double
 typedef void (*symengine_llvm_double_function)(const double *inps,
                                                double *outs);
@@ -939,7 +943,6 @@ SYMENGINE_EXPORT symengine_llvm_float_function
 llvm_float_visitor_get_function(const CLLVMFloatVisitor *self);
 SYMENGINE_EXPORT void llvm_float_visitor_free(CLLVMFloatVisitor *self);
 
-#ifdef HAVE_SYMENGINE_LLVM_LONG_DOUBLE
 // long double
 typedef void (*symengine_llvm_long_double_function)(const long double *inps,
                                                     long double *outs);
@@ -960,8 +963,6 @@ SYMENGINE_EXPORT symengine_llvm_long_double_function
 llvm_long_double_visitor_get_function(const CLLVMLongDoubleVisitor *self);
 SYMENGINE_EXPORT void
 llvm_long_double_visitor_free(CLLVMLongDoubleVisitor *self);
-#endif
-#endif
 
 SYMENGINE_EXPORT CWRAPPER_OUTPUT_TYPE basic_cse(CVecBasic *replacement_syms,
                                                 CVecBasic *replacement_exprs,

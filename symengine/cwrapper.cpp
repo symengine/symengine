@@ -2022,6 +2022,33 @@ void lambda_real_double_visitor_free(CLambdaRealDoubleVisitor *self)
     delete self;
 }
 
+// Without LLVM, the LLVM visitors are still part of the C API, so that
+// bindings can be built against any SymEngine and check for LLVM at run time:
+// init returns SYMENGINE_NOT_IMPLEMENTED and the visitor has no function.
+#define SYMENGINE_LLVM_VISITOR_STUBS(PREFIX, CTYPE, T, FTYPE)                  \
+    struct CTYPE {                                                             \
+        char unused;                                                           \
+    };                                                                         \
+    CTYPE *PREFIX##_new()                                                      \
+    {                                                                          \
+        return new CTYPE();                                                    \
+    }                                                                          \
+    CWRAPPER_OUTPUT_TYPE PREFIX##_init(CTYPE *, const CVecBasic *,             \
+                                       const CVecBasic *, int, int)            \
+    {                                                                          \
+        return SYMENGINE_NOT_IMPLEMENTED;                                      \
+    }                                                                          \
+    void PREFIX##_call(CTYPE *, T *const, const T *const) {}                   \
+    void PREFIX##_call_batch(CTYPE *, T *const, const T *const, size_t) {}     \
+    FTYPE PREFIX##_get_function(const CTYPE *)                                 \
+    {                                                                          \
+        return nullptr;                                                        \
+    }                                                                          \
+    void PREFIX##_free(CTYPE *self)                                            \
+    {                                                                          \
+        delete self;                                                           \
+    }
+
 #ifdef HAVE_SYMENGINE_LLVM
 // double
 struct CLLVMDoubleVisitor {
@@ -2109,7 +2136,14 @@ void llvm_float_visitor_free(CLLVMFloatVisitor *self)
 {
     delete self;
 }
+#else
+SYMENGINE_LLVM_VISITOR_STUBS(llvm_double_visitor, CLLVMDoubleVisitor, double,
+                             symengine_llvm_double_function)
+SYMENGINE_LLVM_VISITOR_STUBS(llvm_float_visitor, CLLVMFloatVisitor, float,
+                             symengine_llvm_float_function)
+#endif // HAVE_SYMENGINE_LLVM
 
+// HAVE_SYMENGINE_LLVM_LONG_DOUBLE implies HAVE_SYMENGINE_LLVM
 #ifdef HAVE_SYMENGINE_LLVM_LONG_DOUBLE
 // long double
 struct CLLVMLongDoubleVisitor {
@@ -2157,8 +2191,11 @@ void llvm_long_double_visitor_free(CLLVMLongDoubleVisitor *self)
 {
     delete self;
 }
-#endif
-#endif
+#else
+SYMENGINE_LLVM_VISITOR_STUBS(llvm_long_double_visitor, CLLVMLongDoubleVisitor,
+                             long double, symengine_llvm_long_double_function)
+#endif // HAVE_SYMENGINE_LLVM_LONG_DOUBLE
+#undef SYMENGINE_LLVM_VISITOR_STUBS
 
 CWRAPPER_OUTPUT_TYPE basic_cse(CVecBasic *replacement_syms,
                                CVecBasic *replacement_exprs,
