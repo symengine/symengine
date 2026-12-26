@@ -193,6 +193,11 @@ class EvaluateNaN : public Evaluate
         SYMENGINE_ASSERT(is_a<NaN>(x))
         return Nan;
     }
+    RCP<const Basic> loggamma(const Basic &x) const override
+    {
+        SYMENGINE_ASSERT(is_a<NaN>(x))
+        return Nan;
+    }
     RCP<const Basic> exp(const Basic &x) const override
     {
         SYMENGINE_ASSERT(is_a<NaN>(x))

@@ -3416,6 +3416,25 @@ TEST_CASE("LogGamma: functions", "[functions]")
     REQUIRE(not(r4->is_canonical(one)));
     REQUIRE(not(r4->is_canonical(integer(2))));
     REQUIRE(not(r4->is_canonical(integer(3))));
+    
+    r1 = loggamma(real_double(23.0));
+    REQUIRE(is_a<RealDouble>(*r1));
+    REQUIRE(std::abs(down_cast<const RealDouble &>(*r1).i - std::lgamma(23.0))
+            < 1e-12);
+
+    r1 = loggamma(real_double(3.7));
+    REQUIRE(is_a<RealDouble>(*r1));
+    REQUIRE(std::abs(down_cast<const RealDouble &>(*r1).i - std::lgamma(3.7))
+            < 1e-12);
+
+    CHECK_THROWS_AS(loggamma(real_double(0.0)), NotImplementedError);
+    CHECK_THROWS_AS(loggamma(real_double(-1.5)), NotImplementedError);
+    CHECK_THROWS_AS(loggamma(complex_double(std::complex<double>(1, 1))),
+                    NotImplementedError);
+
+    REQUIRE(eq(*loggamma(Inf), *Inf));
+    REQUIRE(eq(*loggamma(NegInf), *ComplexInf));
+    REQUIRE(eq(*loggamma(Nan), *Nan));
 }
 
 TEST_CASE("Lowergamma: functions", "[functions]")
