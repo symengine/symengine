@@ -453,6 +453,16 @@ class EvaluateInfty : public Evaluate
         } else {
             return ComplexInf;
         }
+    }    
+    RCP<const Basic> loggamma(const Basic &x) const override
+    {
+        SYMENGINE_ASSERT(is_a<Infty>(x))
+        const Infty &s = down_cast<const Infty &>(x);
+        if (s.is_positive()) {
+            return Inf;
+        } else {
+            return ComplexInf;
+        }
     }
     RCP<const Basic> exp(const Basic &x) const override
     {

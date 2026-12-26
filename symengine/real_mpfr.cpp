@@ -1025,6 +1025,18 @@ class EvaluateMPFR : public Evaluate
         } else {
             throw NotImplementedError("Not Implemented.");
         }
+    }    
+    RCP<const Basic> loggamma(const Basic &x) const override
+    {
+        SYMENGINE_ASSERT(is_a<RealMPFR>(x))
+        mpfr_srcptr x_ = down_cast<const RealMPFR &>(x).i.get_mpfr_t();
+        if (mpfr_cmp_si(x_, 0) > 0) {
+            mpfr_class t(mpfr_get_prec(x_));
+            mpfr_lngamma(t.get_mpfr_t(), x_, MPFR_RNDN);
+            return real_mpfr(std::move(t));
+        } else {
+            throw NotImplementedError("Not Implemented.");
+        }
     }
     RCP<const Basic> exp(const Basic &x) const override
     {

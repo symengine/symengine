@@ -158,6 +158,15 @@ class EvaluateRealDouble : public EvaluateDouble<RealDouble>
         SYMENGINE_ASSERT(is_a<RealDouble>(x))
         return number(std::tgamma(down_cast<const RealDouble &>(x).i));
     }
+    RCP<const Basic> loggamma(const Basic &x) const override
+    {
+        SYMENGINE_ASSERT(is_a<RealDouble>(x))
+        double d = down_cast<const RealDouble &>(x).i;
+        if (d > 0.0) {
+            return number(std::lgamma(d));
+        }
+        throw NotImplementedError("Not Implemented.");
+    }
     RCP<const Basic> asin(const Basic &x) const override
     {
         SYMENGINE_ASSERT(is_a<RealDouble>(x))
@@ -287,7 +296,13 @@ class EvaluateComplexDouble : public EvaluateDouble<ComplexDouble>
     {
         SYMENGINE_ASSERT(is_a<ComplexDouble>(x))
         throw NotImplementedError("Not Implemented.");
+    }    
+    RCP<const Basic> loggamma(const Basic &x) const override
+    {
+        SYMENGINE_ASSERT(is_a<ComplexDouble>(x))
+        throw NotImplementedError("Not Implemented.");
     }
+
     RCP<const Basic> asin(const Basic &x) const override
     {
         SYMENGINE_ASSERT(is_a<ComplexDouble>(x))
