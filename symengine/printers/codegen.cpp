@@ -38,6 +38,25 @@ normalize_code_printer_precision(CodePrinterPrecision precision)
     }
 }
 
+// Constants without a counterpart in the target languages are printed as a
+// literal, with enough digits to round correctly in every precision. Any other
+// constant is printed by name.
+std::string print_named_constant(const Constant &x,
+                                 CodePrinterPrecision precision)
+{
+    std::string literal;
+    if (eq(x, *EulerGamma)) {
+        literal = "0.5772156649015328606065";
+    } else if (eq(x, *Catalan)) {
+        literal = "0.9159655941772190150546";
+    } else if (eq(x, *GoldenRatio)) {
+        literal = "1.6180339887498948482045";
+    } else {
+        return x.get_name();
+    }
+    return literal + print_precision_suffix(precision);
+}
+
 } // namespace
 
 CodePrinter::CodePrinter(CodePrinterPrecision precision)
@@ -294,7 +313,7 @@ void CodePrinter::bvisit(const Constant &x)
                          + print_scalar_literal(-1.0) + ")"
                    : "acos(-1)";
     } else {
-        str_ = x.get_name();
+        str_ = print_named_constant(x, precision_);
     }
 }
 void CodePrinter::bvisit(const NaN &x)
@@ -490,7 +509,7 @@ void CudaCodePrinter::bvisit(const Constant &x)
         str_ = print_math_function("acos") + "(" + print_scalar_literal(-1.0)
                + ")";
     } else {
-        str_ = x.get_name();
+        str_ = print_named_constant(x, precision_);
     }
 }
 
@@ -529,7 +548,7 @@ void MetalCodePrinter::bvisit(const Constant &x)
     } else if (eq(x, *pi)) {
         str_ = "acos(" + print_scalar_literal(-1.0) + ")";
     } else {
-        str_ = x.get_name();
+        str_ = print_named_constant(x, precision_);
     }
 }
 
@@ -614,7 +633,7 @@ void JSCodePrinter::bvisit(const Constant &x)
     } else if (eq(x, *pi)) {
         str_ = "Math.PI";
     } else {
-        str_ = x.get_name();
+        str_ = print_named_constant(x, precision_);
     }
 }
 void JSCodePrinter::_print_pow(std::ostringstream &o, const RCP<const Basic> &a,
