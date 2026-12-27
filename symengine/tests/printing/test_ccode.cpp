@@ -20,10 +20,12 @@ using SymEngine::boolFalse;
 using SymEngine::boolTrue;
 using SymEngine::C89CodePrinter;
 using SymEngine::C99CodePrinter;
+using SymEngine::Catalan;
 using SymEngine::cbrt;
 using SymEngine::ccode;
 using SymEngine::ceiling;
 using SymEngine::CodePrinterPrecision;
+using SymEngine::constant;
 using SymEngine::cos;
 using SymEngine::cosh;
 using SymEngine::cot;
@@ -35,10 +37,12 @@ using SymEngine::E;
 using SymEngine::Eq;
 using SymEngine::erf;
 using SymEngine::erfc;
+using SymEngine::EulerGamma;
 using SymEngine::exp;
 using SymEngine::floor;
 using SymEngine::gamma;
 using SymEngine::Ge;
+using SymEngine::GoldenRatio;
 using SymEngine::Gt;
 using SymEngine::Inf;
 using SymEngine::Integer;
@@ -65,6 +69,7 @@ using SymEngine::NegInf;
 using SymEngine::pi;
 using SymEngine::piecewise;
 using SymEngine::rational;
+using SymEngine::RCP;
 using SymEngine::sign;
 using SymEngine::sin;
 using SymEngine::sinh;
@@ -136,6 +141,44 @@ TEST_CASE("Metal-code printers", "[MetalCodePrinter]")
     REQUIRE(metal_half.apply(Nan) == "half(NAN)");
     REQUIRE_THROWS_AS(MetalCodePrinter(CodePrinterPrecision::Double),
                       SymEngine::SymEngineException);
+}
+
+TEST_CASE("Constants without a named equivalent",
+          "[ccode][cudacode][metalcode][jscode]")
+{
+    C89CodePrinter c89;
+    C89CodePrinter c89_float(CodePrinterPrecision::Float);
+    const std::vector<std::pair<RCP<const Basic>, std::string>> constants
+        = {{EulerGamma, "0.5772156649015328606065"},
+           {Catalan, "0.9159655941772190150546"},
+           {GoldenRatio, "1.6180339887498948482045"}};
+
+    for (const auto &p : constants) {
+        const Basic &x = *p.first;
+        const std::string &value = p.second;
+        REQUIRE(c89.apply(x) == value);
+        REQUIRE(c89_float.apply(x) == value + "f");
+        REQUIRE(ccode(x) == value);
+        REQUIRE(ccode(x, CodePrinterPrecision::Float) == value + "f");
+        REQUIRE(cudacode(x) == value);
+        REQUIRE(cudacode(x, CodePrinterPrecision::Float) == value + "f");
+        REQUIRE(metalcode(x) == value + "f");
+        REQUIRE(metalcode(x, CodePrinterPrecision::Half) == value + "h");
+        REQUIRE(jscode(x) == value);
+    }
+
+    auto x = symbol("x");
+    REQUIRE(ccode(*mul(integer(2), EulerGamma))
+            == "2*0.5772156649015328606065");
+    REQUIRE(ccode(*pow(GoldenRatio, x)) == "pow(1.6180339887498948482045, x)");
+
+    // Other constants are still printed by name
+    auto c = constant("K");
+    REQUIRE(c89.apply(c) == "K");
+    REQUIRE(ccode(*c, CodePrinterPrecision::Float) == "K");
+    REQUIRE(cudacode(*c) == "K");
+    REQUIRE(metalcode(*c) == "K");
+    REQUIRE(jscode(*c) == "K");
 }
 
 TEST_CASE("Metal code generation", "[metalcode]")
