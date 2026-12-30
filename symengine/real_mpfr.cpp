@@ -519,10 +519,11 @@ RCP<const Number> RealMPFR::powreal(const Rational &other) const
 RCP<const Number> RealMPFR::powreal(const Complex &other) const
 {
 #ifdef HAVE_SYMENGINE_MPC
-    mpc_class t(get_prec());
+    mpc_class t(get_prec()), s(get_prec());
     mpc_set_q_q(t.get_mpc_t(), get_mpq_t(other.real_),
                 get_mpq_t(other.imaginary_), MPFR_RNDN);
-    mpc_pow_fr(t.get_mpc_t(), t.get_mpc_t(), this->i.get_mpfr_t(), MPFR_RNDN);
+    mpc_set_fr(s.get_mpc_t(), this->i.get_mpfr_t(), MPFR_RNDN);
+    mpc_pow(t.get_mpc_t(), s.get_mpc_t(), t.get_mpc_t(), MPFR_RNDN);
     return complex_mpc(std::move(t));
 #else
     throw SymEngineException("Result is complex. Recompile with MPC support.");
@@ -643,11 +644,10 @@ RCP<const Number> RealMPFR::rpowreal(const Rational &other) const
 RCP<const Number> RealMPFR::rpowreal(const Complex &other) const
 {
 #ifdef HAVE_SYMENGINE_MPC
-    mpc_class t(get_prec()), s(get_prec());
+    mpc_class t(get_prec());
     mpc_set_q_q(t.get_mpc_t(), get_mpq_t(other.real_),
                 get_mpq_t(other.imaginary_), MPFR_RNDN);
-    mpc_set_fr(s.get_mpc_t(), this->i.get_mpfr_t(), MPFR_RNDN);
-    mpc_pow(t.get_mpc_t(), s.get_mpc_t(), t.get_mpc_t(), MPFR_RNDN);
+    mpc_pow_fr(t.get_mpc_t(), t.get_mpc_t(), this->i.get_mpfr_t(), MPFR_RNDN);
     return complex_mpc(std::move(t));
 #else
     throw SymEngineException("Result is complex. Recompile with MPC support.");

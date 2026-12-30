@@ -1024,6 +1024,9 @@ TEST_CASE("Pow: arit", "[arit]")
     r2 = pow(pow(r2, integer(3)), real_double(0.2));
     REQUIRE(std::abs(down_cast<const RealDouble &>(*r2).i - 0.501187233627)
             < 1e-12);
+    r2 = pow(Rational::from_two_ints(-1, 2), real_double(2.0));
+    REQUIRE(is_a<ComplexDouble>(*r2));
+    REQUIRE(std::abs(down_cast<const ComplexDouble &>(*r2).i - 0.25) < 1e-12);
     r2 = pow(E, real_double(0.2));
     REQUIRE(is_a<RealDouble>(*r2));
     REQUIRE(std::abs(down_cast<const RealDouble &>(*r2).i - 1.22140275816017)

@@ -141,6 +141,10 @@ TEST_CASE("RealMPFR: arithmetic", "[number]")
     REQUIRE(is_a<ComplexMPC>(*pownum(real_double(-0.2), r5)));
     REQUIRE(is_a<ComplexMPC>(*pownum(mulnum(minus_one, r1), r5)));
 
+    RCP<const Number> cd2 = complex_double(std::complex<double>(1, 1));
+    REQUIRE(eq(*pownum(r1, c1), *pownum(r1, cd2)));
+    REQUIRE(eq(*pownum(c1, r1), *pownum(cd2, r1)));
+
 #else
     CHECK_THROWS_AS(addnum(r1, c1), SymEngineException);
     CHECK_THROWS_AS(pownum(r5, half), SymEngineException);
